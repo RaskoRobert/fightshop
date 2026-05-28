@@ -1,0 +1,221 @@
+import { Link } from 'react-router-dom';
+import { Euro, ShoppingCart, Receipt, Package, UserPlus, Percent, ArrowRight, AlertTriangle } from 'lucide-react';
+import {
+  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
+  ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid,
+} from 'recharts';
+import { KpiCard } from '../components/ui/KpiCard';
+import { Badge } from '../components/ui/Badge';
+import { ProductImage } from '../components/ui/ProductImage';
+import { MONTHLY_REVENUE, ORDER_STATUS_DIST, TOP_CATEGORIES, DAILY_SPARK } from '../data/charts';
+import { ORDERS } from '../data/orders';
+import { PRODUCTS, getStockStatus } from '../data/products';
+import { formatEUR, formatDate, formatNumber } from '../lib/utils';
+
+const orderStatusTone: Record<string, 'info' | 'warning' | 'purple' | 'success' | 'danger' | 'default'> = {
+  'Nová': 'info', 'Spracováva sa': 'warning', 'Pripravená': 'purple', 'Odoslaná': 'purple',
+  'Doručená': 'success', 'Stornovaná': 'danger', 'Vrátená': 'default',
+};
+
+export function Dashboard() {
+  const topProducts = [...PRODUCTS].sort((a, b) => b.sales30d - a.sales30d).slice(0, 5);
+  const latestOrders = [...ORDERS].sort((a, b) => +new Date(b.date) - +new Date(a.date)).slice(0, 6);
+  const lowStock = PRODUCTS.filter((p) => getStockStatus(p) !== 'Skladom').slice(0, 6);
+
+  return (
+    <div className="space-y-6 max-w-[1600px]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Dashboard</h1>
+          <p className="text-sm text-ink-500 dark:text-ink-300">Vitaj späť, Martin. Tu je rýchly prehľad za dnes.</p>
+        </div>
+        <div className="flex gap-2">
+          <button className="btn-secondary text-sm">Dnes</button>
+          <button className="btn-secondary text-sm">7 dní</button>
+          <button className="btn-primary text-sm">30 dní</button>
+        </div>
+      </div>
+
+      {/* KPI cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <KpiCard label="Tržby dnes" value={formatEUR(2840)} delta={12} spark={DAILY_SPARK} icon={Euro} tone="brand" />
+        <KpiCard label="Tržby tento mesiac" value={formatEUR(39180)} delta={8} spark={[28, 32, 36, 41, 38, 39]} icon={Euro} tone="emerald" />
+        <KpiCard label="Objednávky (mesiac)" value={formatNumber(232)} delta={4} spark={[42, 48, 51, 58, 62, 58]} icon={ShoppingCart} tone="blue" />
+        <KpiCard label="Priem. hodnota obj." value={formatEUR(168.88)} delta={2.1} spark={[150, 155, 168, 172, 165, 168]} icon={Receipt} tone="violet" />
+        <KpiCard label="Noví zákazníci" value="48" delta={18} spark={[4, 6, 5, 8, 11, 14]} icon={UserPlus} tone="amber" />
+        <KpiCard label="Konverzný pomer" value="2,4 %" delta={0.3} spark={[1.8, 2.1, 2.0, 2.3, 2.4, 2.4]} icon={Percent} tone="emerald" />
+      </div>
+
+      {/* Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="card p-5 lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold text-ink-900 dark:text-white">Vývoj tržieb</h3>
+              <p className="text-xs text-ink-500 dark:text-ink-300">Posledných 12 mesiacov</p>
+            </div>
+            <div className="flex items-center gap-3 text-xs text-ink-500 dark:text-ink-300">
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-brand-500" /> Tržby</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-sky-500" /> Objednávky</span>
+            </div>
+          </div>
+          <div className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={MONTHLY_REVENUE} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ed1313" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#ed1313" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#363841" strokeOpacity={0.15} vertical={false} />
+                <XAxis dataKey="month" stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k €`} />
+                <Tooltip
+                  contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 8, fontSize: 12 }}
+                  labelStyle={{ color: '#fff' }}
+                  itemStyle={{ color: '#fff' }}
+                  formatter={(value) => [formatEUR(Number(value)), 'Tržby'] as [string, string]}
+                />
+                <Area type="monotone" dataKey="revenue" stroke="#ed1313" strokeWidth={2.5} fill="url(#rev)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card p-5">
+          <h3 className="font-semibold text-ink-900 dark:text-white mb-1">Objednávky podľa stavu</h3>
+          <p className="text-xs text-ink-500 dark:text-ink-300 mb-4">Posledných 30 dní</p>
+          <div className="h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={ORDER_STATUS_DIST} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={2}>
+                  {ORDER_STATUS_DIST.map((d) => <Cell key={d.name} fill={d.color} />)}
+                </Pie>
+                <Tooltip contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 8, fontSize: 12 }} itemStyle={{ color: '#fff' }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="space-y-1.5 mt-2">
+            {ORDER_STATUS_DIST.map((d) => (
+              <div key={d.name} className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-2 text-ink-700 dark:text-ink-200">
+                  <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
+                  {d.name}
+                </span>
+                <span className="font-semibold text-ink-900 dark:text-white">{d.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="card p-5 lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-ink-900 dark:text-white">Najpredávanejšie kategórie</h3>
+            <Link to="/statistiky" className="text-xs text-brand-500 hover:text-brand-600 font-medium inline-flex items-center gap-1">
+              Detail <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={TOP_CATEGORIES} layout="vertical" margin={{ left: 10, right: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#363841" strokeOpacity={0.15} horizontal={false} />
+                <XAxis type="number" stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis type="category" dataKey="name" stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} width={140} />
+                <Tooltip contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 8, fontSize: 12 }} itemStyle={{ color: '#fff' }} cursor={{ fill: '#ed131310' }} />
+                <Bar dataKey="sales" fill="#ed1313" radius={[0, 6, 6, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              <h3 className="font-semibold text-ink-900 dark:text-white">Upozornenia skladu</h3>
+            </div>
+            <Link to="/sklad" className="text-xs text-brand-500 font-medium">Sklad</Link>
+          </div>
+          <div className="space-y-2.5">
+            {lowStock.map((p) => {
+              const st = getStockStatus(p);
+              return (
+                <div key={p.id} className="flex items-center gap-3">
+                  <ProductImage color={p.imageColor} emoji={p.imageEmoji} size="sm" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-ink-900 dark:text-white truncate">{p.name}</p>
+                    <p className="text-[11px] text-ink-500 dark:text-ink-300">{p.brand}</p>
+                  </div>
+                  <Badge tone={st === 'Vypredané' ? 'danger' : 'warning'}>{p.stock} ks</Badge>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="card p-5 lg:col-span-2">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-ink-900 dark:text-white">Najnovšie objednávky</h3>
+            <Link to="/objednavky" className="text-xs text-brand-500 hover:text-brand-600 font-medium inline-flex items-center gap-1">
+              Všetky <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+          <div className="overflow-x-auto -mx-5">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs uppercase tracking-wide text-ink-500 dark:text-ink-300 border-b border-ink-200 dark:border-ink-800">
+                  <th className="py-2 px-5">Číslo</th>
+                  <th className="py-2 px-2">Zákazník</th>
+                  <th className="py-2 px-2 hidden md:table-cell">Dátum</th>
+                  <th className="py-2 px-2">Stav</th>
+                  <th className="py-2 px-5 text-right">Suma</th>
+                </tr>
+              </thead>
+              <tbody>
+                {latestOrders.map((o) => (
+                  <tr key={o.id} className="border-b border-ink-100 dark:border-ink-800/50 table-row-hover">
+                    <td className="py-2.5 px-5 font-medium text-ink-900 dark:text-white">
+                      <Link to={`/objednavky/${o.id}`} className="hover:text-brand-500">{o.number}</Link>
+                    </td>
+                    <td className="py-2.5 px-2 text-ink-700 dark:text-ink-200">{o.customerName}</td>
+                    <td className="py-2.5 px-2 text-ink-500 dark:text-ink-300 hidden md:table-cell">{formatDate(o.date)}</td>
+                    <td className="py-2.5 px-2">
+                      <Badge tone={orderStatusTone[o.status] || 'default'}>{o.status}</Badge>
+                    </td>
+                    <td className="py-2.5 px-5 text-right font-semibold text-ink-900 dark:text-white">{formatEUR(o.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="card p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-ink-900 dark:text-white">
+              <Package className="h-4 w-4 inline mr-1 -mt-0.5" /> Top produkty
+            </h3>
+            <Link to="/statistiky" className="text-xs text-brand-500 font-medium">Detail</Link>
+          </div>
+          <div className="space-y-3">
+            {topProducts.map((p, i) => (
+              <div key={p.id} className="flex items-center gap-3">
+                <span className="text-xs font-bold text-ink-400 w-4">#{i + 1}</span>
+                <ProductImage color={p.imageColor} emoji={p.imageEmoji} size="sm" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium text-ink-900 dark:text-white truncate">{p.name}</p>
+                  <p className="text-[11px] text-ink-500 dark:text-ink-300">{p.sales30d} predaných · {formatEUR(p.price)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
