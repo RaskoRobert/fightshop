@@ -17,6 +17,7 @@ import { Invoicing } from './pages/Invoicing';
 import { Statistics } from './pages/Statistics';
 import { Team } from './pages/Team';
 import { Marketing } from './pages/Marketing';
+import { Banners } from './pages/Banners';
 import { Shipping } from './pages/Shipping';
 import { Settings } from './pages/Settings';
 
@@ -42,6 +43,7 @@ function App() {
                 <Route path="/fakturacia" element={<Invoicing />} />
                 <Route path="/statistiky" element={<Statistics />} />
                 <Route path="/marketing" element={<Marketing />} />
+                <Route path="/bannery" element={<Banners />} />
                 <Route path="/doprava" element={<Shipping />} />
                 <Route path="/tim" element={<Team />} />
                 <Route path="/nastavenia" element={<Settings />} />

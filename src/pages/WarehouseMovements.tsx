@@ -1,15 +1,21 @@
 import { Link } from 'react-router-dom';
-import { ChevronLeft, FileSpreadsheet, ArrowDownToLine, ArrowUpFromLine, RotateCcw, ClipboardEdit } from 'lucide-react';
+import { ChevronLeft, FileSpreadsheet, ArrowDownToLine, ArrowUpFromLine, RotateCcw, ClipboardEdit, ArrowLeftRight } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { STOCK_MOVEMENTS } from '../data/movements';
+import type { StockMovement } from '../types';
 import { formatDateTime, cn } from '../lib/utils';
 import { useToast } from '../context/ToastContext';
+
+function movementTone(type: StockMovement['type']) {
+  return type === 'Príjem' ? 'success' : type === 'Výdaj' ? 'info' : type === 'Vrátenie' ? 'purple' : type === 'Presun' ? 'brand' : 'warning';
+}
 
 export function WarehouseMovements() {
   const { push } = useToast();
   const stats = {
     in: STOCK_MOVEMENTS.filter((m) => m.type === 'Príjem').reduce((s, m) => s + m.qty, 0),
     out: -STOCK_MOVEMENTS.filter((m) => m.type === 'Výdaj').reduce((s, m) => s + m.qty, 0),
+    transfers: STOCK_MOVEMENTS.filter((m) => m.type === 'Presun').length,
     correction: STOCK_MOVEMENTS.filter((m) => m.type === 'Korekcia').length,
     returns: STOCK_MOVEMENTS.filter((m) => m.type === 'Vrátenie').length,
   };
@@ -31,7 +37,7 @@ export function WarehouseMovements() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="card p-4 flex items-center gap-3">
           <div className="h-10 w-10 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
             <ArrowDownToLine className="h-5 w-5" />
@@ -48,6 +54,15 @@ export function WarehouseMovements() {
           <div>
             <p className="text-xs text-ink-500 dark:text-ink-300">Výdaj (30 dní)</p>
             <p className="text-lg font-bold text-ink-900 dark:text-white">−{stats.out} ks</p>
+          </div>
+        </div>
+        <div className="card p-4 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg bg-brand-500/15 text-brand-500 flex items-center justify-center">
+            <ArrowLeftRight className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-xs text-ink-500 dark:text-ink-300">Presuny medzi skladmi</p>
+            <p className="text-lg font-bold text-ink-900 dark:text-white">{stats.transfers}</p>
           </div>
         </div>
         <div className="card p-4 flex items-center gap-3">
@@ -78,6 +93,7 @@ export function WarehouseMovements() {
                 <th className="py-3 px-4">Dátum</th>
                 <th className="py-3 px-2">Produkt</th>
                 <th className="py-3 px-2">Typ</th>
+                <th className="py-3 px-2 hidden md:table-cell">Sklad</th>
                 <th className="py-3 px-2 text-right">Množstvo</th>
                 <th className="py-3 px-2">Používateľ</th>
                 <th className="py-3 px-4">Poznámka</th>
@@ -92,10 +108,15 @@ export function WarehouseMovements() {
                     {m.variant && <span className="text-ink-500 dark:text-ink-300"> · {m.variant}</span>}
                   </td>
                   <td className="py-3 px-2">
-                    <Badge tone={m.type === 'Príjem' ? 'success' : m.type === 'Výdaj' ? 'info' : m.type === 'Vrátenie' ? 'purple' : 'warning'}>{m.type}</Badge>
+                    <Badge tone={movementTone(m.type)}>{m.type}</Badge>
                   </td>
-                  <td className={cn('py-3 px-2 text-right font-semibold', m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
-                    {m.qty >= 0 ? '+' : ''}{m.qty}
+                  <td className="py-3 px-2 text-ink-700 dark:text-ink-200 text-xs hidden md:table-cell whitespace-nowrap">
+                    {m.type === 'Presun' && m.warehouseTo ? (
+                      <span className="inline-flex items-center gap-1">{m.warehouse} <ArrowLeftRight className="h-3 w-3 text-brand-500" /> {m.warehouseTo}</span>
+                    ) : (m.warehouse || '—')}
+                  </td>
+                  <td className={cn('py-3 px-2 text-right font-semibold', m.type === 'Presun' ? 'text-brand-500' : m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
+                    {m.type === 'Presun' ? `${m.qty} ks` : `${m.qty >= 0 ? '+' : ''}${m.qty}`}
                   </td>
                   <td className="py-3 px-2 text-ink-700 dark:text-ink-200">{m.user}</td>
                   <td className="py-3 px-4 text-ink-500 dark:text-ink-300 text-xs">{m.note || '—'}</td>

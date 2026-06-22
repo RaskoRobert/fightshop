@@ -1,5 +1,6 @@
 import type { Product } from '../types';
 import { slugify } from '../lib/utils';
+import { splitStock } from './warehouses';
 
 const SIZES_CLOTHES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const SIZES_OUNCE = ['10oz', '12oz', '14oz', '16oz'];
@@ -138,14 +139,18 @@ const SEEDS: Seed[] = [
 ];
 
 export const PRODUCTS: Product[] = SEEDS.map((s, idx): Product => {
-  const variants = (s.sizes || []).map((size, vi) => ({
-    id: `${s.sku}-${size}`,
-    size,
-    sku: `${s.sku}-${size}`,
-    stock: Math.max(0, Math.round((s.stock / (s.sizes?.length || 1)) + (vi % 3 === 0 ? -1 : 1))),
-    reserved: vi === 0 ? (s.reserved || 0) : 0,
-    location: `${String.fromCharCode(65 + (idx % 8))}-${(idx % 20) + 1}-${vi + 1}`,
-  }));
+  const variants = (s.sizes || []).map((size, vi) => {
+    const vStock = Math.max(0, Math.round((s.stock / (s.sizes?.length || 1)) + (vi % 3 === 0 ? -1 : 1)));
+    return {
+      id: `${s.sku}-${size}`,
+      size,
+      sku: `${s.sku}-${size}`,
+      stock: vStock,
+      reserved: vi === 0 ? (s.reserved || 0) : 0,
+      location: `${String.fromCharCode(65 + (idx % 8))}-${(idx % 20) + 1}-${vi + 1}`,
+      warehouseStock: splitStock(vStock, idx + vi),
+    };
+  });
   const status: Product['status'] = s.status || (s.stock === 0 ? 'Aktívny' : 'Aktívny');
   return {
     id: `p-${idx + 1}`,
@@ -168,6 +173,7 @@ export const PRODUCTS: Product[] = SEEDS.map((s, idx): Product => {
     reserved: s.reserved || 0,
     minStock: s.minStock,
     location: `${String.fromCharCode(65 + (idx % 8))}-${(idx % 20) + 1}`,
+    warehouseStock: splitStock(s.stock, idx),
     cost: s.cost,
     status,
     createdAt: new Date(2025, (idx * 3) % 12, ((idx * 7) % 28) + 1).toISOString(),

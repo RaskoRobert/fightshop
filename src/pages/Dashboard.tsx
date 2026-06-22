@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Euro, ShoppingCart, Receipt, Package, UserPlus, Percent, ArrowRight, AlertTriangle } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
@@ -7,17 +8,68 @@ import {
 import { KpiCard } from '../components/ui/KpiCard';
 import { Badge } from '../components/ui/Badge';
 import { ProductImage } from '../components/ui/ProductImage';
-import { MONTHLY_REVENUE, ORDER_STATUS_DIST, TOP_CATEGORIES, DAILY_SPARK } from '../data/charts';
+import { MONTHLY_REVENUE, ORDER_STATUS_DIST, TOP_CATEGORIES } from '../data/charts';
 import { ORDERS } from '../data/orders';
 import { PRODUCTS, getStockStatus } from '../data/products';
-import { formatEUR, formatDate, formatNumber } from '../lib/utils';
+import { formatEUR, formatDate, formatNumber, cn } from '../lib/utils';
 
 const orderStatusTone: Record<string, 'info' | 'warning' | 'purple' | 'success' | 'danger' | 'default'> = {
   'Nová': 'info', 'Spracováva sa': 'warning', 'Pripravená': 'purple', 'Odoslaná': 'purple',
   'Doručená': 'success', 'Stornovaná': 'danger', 'Vrátená': 'default',
 };
 
+type PeriodKey = 'today' | '7' | '30';
+
+const PERIODS: { k: PeriodKey; l: string }[] = [
+  { k: 'today', l: 'Dnes' },
+  { k: '7', l: '7 dní' },
+  { k: '30', l: '30 dní' },
+];
+
+// Rôzne hodnoty KPI pre jednotlivé obdobia.
+const PERIOD_KPI: Record<PeriodKey, {
+  subtitle: string;
+  revLabel: string; revenue: number; revDelta: number; revSpark: number[];
+  monthRevenue: number; monthDelta: number;
+  orders: number; ordersLabel: string; ordersDelta: number; ordersSpark: number[];
+  aov: number; aovDelta: number; aovSpark: number[];
+  newCust: number; newDelta: number; newSpark: number[];
+  conv: string; convDelta: number; convSpark: number[];
+}> = {
+  today: {
+    subtitle: 'rýchly prehľad za dnes',
+    revLabel: 'Tržby dnes', revenue: 2840, revDelta: 12, revSpark: [180, 210, 160, 240, 300, 260, 284],
+    monthRevenue: 39180, monthDelta: 8,
+    orders: 14, ordersLabel: 'Objednávky dnes', ordersDelta: 5, ordersSpark: [1, 3, 2, 4, 2, 5, 3],
+    aov: 162.5, aovDelta: 1.2, aovSpark: [150, 158, 160, 162, 159, 162],
+    newCust: 6, newDelta: 10, newSpark: [1, 2, 1, 0, 1, 3],
+    conv: '2,1 %', convDelta: 0.2, convSpark: [1.9, 2.0, 1.8, 2.1, 2.0, 2.1],
+  },
+  '7': {
+    subtitle: 'prehľad za posledných 7 dní',
+    revLabel: 'Tržby za 7 dní', revenue: 18920, revDelta: 9, revSpark: [2.4, 2.9, 2.6, 3.1, 2.8, 3.0, 2.84],
+    monthRevenue: 39180, monthDelta: 8,
+    orders: 112, ordersLabel: 'Objednávky (7 dní)', ordersDelta: 6, ordersSpark: [14, 18, 12, 20, 16, 17, 15],
+    aov: 168.93, aovDelta: 1.8, aovSpark: [160, 165, 168, 170, 167, 169],
+    newCust: 19, newDelta: 14, newSpark: [2, 4, 3, 1, 4, 5],
+    conv: '2,3 %', convDelta: 0.3, convSpark: [2.0, 2.2, 2.1, 2.4, 2.3, 2.3],
+  },
+  '30': {
+    subtitle: 'prehľad za posledných 30 dní',
+    revLabel: 'Tržby za 30 dní', revenue: 39180, revDelta: 8, revSpark: [28, 32, 36, 41, 38, 39],
+    monthRevenue: 39180, monthDelta: 8,
+    orders: 232, ordersLabel: 'Objednávky (30 dní)', ordersDelta: 4, ordersSpark: [42, 48, 51, 58, 62, 58],
+    aov: 168.88, aovDelta: 2.1, aovSpark: [150, 155, 168, 172, 165, 168],
+    newCust: 48, newDelta: 18, newSpark: [4, 6, 5, 8, 11, 14],
+    conv: '2,4 %', convDelta: 0.3, convSpark: [1.8, 2.1, 2.0, 2.3, 2.4, 2.4],
+  },
+};
+
 export function Dashboard() {
+  const navigate = useNavigate();
+  const [period, setPeriod] = useState<PeriodKey>('30');
+  const kpi = PERIOD_KPI[period];
+
   const topProducts = [...PRODUCTS].sort((a, b) => b.sales30d - a.sales30d).slice(0, 5);
   const latestOrders = [...ORDERS].sort((a, b) => +new Date(b.date) - +new Date(a.date)).slice(0, 6);
   const lowStock = PRODUCTS.filter((p) => getStockStatus(p) !== 'Skladom').slice(0, 6);
@@ -27,23 +79,29 @@ export function Dashboard() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Dashboard</h1>
-          <p className="text-sm text-ink-500 dark:text-ink-300">Vitaj späť, Martin. Tu je rýchly prehľad za dnes.</p>
+          <p className="text-sm text-ink-500 dark:text-ink-300">Vitaj späť, Martin. Tu je {kpi.subtitle}.</p>
         </div>
         <div className="flex gap-2">
-          <button className="btn-secondary text-sm">Dnes</button>
-          <button className="btn-secondary text-sm">7 dní</button>
-          <button className="btn-primary text-sm">30 dní</button>
+          {PERIODS.map((p) => (
+            <button
+              key={p.k}
+              onClick={() => setPeriod(p.k)}
+              className={cn('text-sm', period === p.k ? 'btn-primary' : 'btn-secondary')}
+            >
+              {p.l}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <KpiCard label="Tržby dnes" value={formatEUR(2840)} delta={12} spark={DAILY_SPARK} icon={Euro} tone="brand" />
-        <KpiCard label="Tržby tento mesiac" value={formatEUR(39180)} delta={8} spark={[28, 32, 36, 41, 38, 39]} icon={Euro} tone="emerald" />
-        <KpiCard label="Objednávky (mesiac)" value={formatNumber(232)} delta={4} spark={[42, 48, 51, 58, 62, 58]} icon={ShoppingCart} tone="blue" />
-        <KpiCard label="Priem. hodnota obj." value={formatEUR(168.88)} delta={2.1} spark={[150, 155, 168, 172, 165, 168]} icon={Receipt} tone="violet" />
-        <KpiCard label="Noví zákazníci" value="48" delta={18} spark={[4, 6, 5, 8, 11, 14]} icon={UserPlus} tone="amber" />
-        <KpiCard label="Konverzný pomer" value="2,4 %" delta={0.3} spark={[1.8, 2.1, 2.0, 2.3, 2.4, 2.4]} icon={Percent} tone="emerald" />
+        <KpiCard label={kpi.revLabel} value={formatEUR(kpi.revenue)} delta={kpi.revDelta} spark={kpi.revSpark} icon={Euro} tone="brand" onClick={() => navigate('/statistiky')} />
+        <KpiCard label="Tržby tento mesiac" value={formatEUR(kpi.monthRevenue)} delta={kpi.monthDelta} spark={[28, 32, 36, 41, 38, 39]} icon={Euro} tone="emerald" onClick={() => navigate('/statistiky')} />
+        <KpiCard label={kpi.ordersLabel} value={formatNumber(kpi.orders)} delta={kpi.ordersDelta} spark={kpi.ordersSpark} icon={ShoppingCart} tone="blue" onClick={() => navigate('/objednavky')} />
+        <KpiCard label="Priem. hodnota obj." value={formatEUR(kpi.aov)} delta={kpi.aovDelta} spark={kpi.aovSpark} icon={Receipt} tone="violet" onClick={() => navigate('/statistiky')} />
+        <KpiCard label="Noví zákazníci" value={formatNumber(kpi.newCust)} delta={kpi.newDelta} spark={kpi.newSpark} icon={UserPlus} tone="amber" onClick={() => navigate('/zakaznici')} />
+        <KpiCard label="Konverzný pomer" value={kpi.conv} delta={kpi.convDelta} spark={kpi.convSpark} icon={Percent} tone="emerald" onClick={() => navigate('/statistiky')} />
       </div>
 
       {/* Charts */}

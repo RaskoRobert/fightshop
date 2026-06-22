@@ -3,21 +3,25 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ChevronRight, ChevronDown, Search, Plus, Minus, Download,
   Package, AlertTriangle, Wallet, Hash, FileSpreadsheet, FileText, RefreshCcw, MapPin,
+  ArrowLeftRight, Warehouse as WarehouseIcon,
 } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { ProductImage } from '../components/ui/ProductImage';
 import { Modal } from '../components/ui/Modal';
 import { CATEGORIES, CATEGORY_MAP } from '../data/categories';
-import { PRODUCTS, getStockStatus } from '../data/products';
+import { PRODUCTS } from '../data/products';
+import { WAREHOUSES } from '../data/warehouses';
 import { STOCK_MOVEMENTS } from '../data/movements';
+import type { Product, WarehouseId } from '../types';
 import { formatEUR, formatNumber, formatDateTime, cn } from '../lib/utils';
 import { useToast } from '../context/ToastContext';
 
-function statusBadge(p: { stock: number; minStock: number }) {
-  const s = getStockStatus(p);
-  if (s === 'Vypredané') return <Badge tone="danger">{s}</Badge>;
-  if (s === 'Nízky stav') return <Badge tone="warning">{s}</Badge>;
-  return <Badge tone="success">{s}</Badge>;
+type WarehouseFilter = WarehouseId | 'all';
+
+function statusBadgeFor(stock: number, minStock: number) {
+  if (stock === 0) return <Badge tone="danger">Vypredané</Badge>;
+  if (stock <= minStock) return <Badge tone="warning">Nízky stav</Badge>;
+  return <Badge tone="success">Skladom</Badge>;
 }
 
 export function Warehouse() {
@@ -28,6 +32,11 @@ export function Warehouse() {
   const [expandedTree, setExpandedTree] = useState<Set<string>>(new Set(categoryId ? [CATEGORY_MAP[categoryId]?.parentId || ''] : ['bojove-sporty']));
   const [search, setSearch] = useState('');
   const [receiveOpen, setReceiveOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [warehouse, setWarehouse] = useState<WarehouseFilter>('all');
+
+  // Skladová zásoba produktu podľa zvoleného skladu (alebo súčet všetkých).
+  const stk = (p: Product) => (warehouse === 'all' ? p.stock : p.warehouseStock[warehouse]);
 
   const filteredProducts = useMemo(() => {
     let list = PRODUCTS;
@@ -47,12 +56,22 @@ export function Warehouse() {
   }, [categoryId, search]);
 
   const stats = useMemo(() => {
-    const value = filteredProducts.reduce((sum, p) => sum + p.stock * p.cost, 0);
+    const value = filteredProducts.reduce((sum, p) => sum + stk(p) * p.cost, 0);
     const skus = filteredProducts.length;
-    const units = filteredProducts.reduce((sum, p) => sum + p.stock, 0);
-    const lowStock = filteredProducts.filter((p) => p.stock <= p.minStock && p.stock > 0).length;
-    const outOfStock = filteredProducts.filter((p) => p.stock === 0).length;
+    const units = filteredProducts.reduce((sum, p) => sum + stk(p), 0);
+    const lowStock = filteredProducts.filter((p) => stk(p) <= p.minStock && stk(p) > 0).length;
+    const outOfStock = filteredProducts.filter((p) => stk(p) === 0).length;
     return { value, skus, units, lowStock, outOfStock };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filteredProducts, warehouse]);
+
+  // Súhrn kusov a hodnoty po jednotlivých skladoch (rešpektuje kategóriu/hľadanie).
+  const warehouseTotals = useMemo(() => {
+    return WAREHOUSES.map((w) => {
+      const units = filteredProducts.reduce((sum, p) => sum + p.warehouseStock[w.id], 0);
+      const value = filteredProducts.reduce((sum, p) => sum + p.warehouseStock[w.id] * p.cost, 0);
+      return { ...w, units, value };
+    });
   }, [filteredProducts]);
 
   const categoryStats = useMemo(() => {
@@ -122,6 +141,9 @@ export function Warehouse() {
           <button onClick={() => setReceiveOpen(true)} className="btn-primary text-sm">
             <Plus className="h-4 w-4" /> Naskladniť
           </button>
+          <button onClick={() => setTransferOpen(true)} className="btn-secondary text-sm">
+            <ArrowLeftRight className="h-4 w-4" /> Presun medzi skladmi
+          </button>
           <button onClick={() => push('Inventúra spustená – demo režim')} className="btn-secondary text-sm">
             <RefreshCcw className="h-4 w-4" /> Inventúra
           </button>
@@ -165,6 +187,61 @@ export function Warehouse() {
             <AlertTriangle className="h-4 w-4 text-red-500" /> Vypredané
           </div>
           <p className="text-xl font-bold text-red-500">{stats.outOfStock}</p>
+        </div>
+      </div>
+
+      {/* Sklady – výber a rozdelenie zásob */}
+      <div className="card p-4 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-900 dark:text-white">
+            <WarehouseIcon className="h-4 w-4 text-brand-500" /> Zásoby podľa skladu
+          </div>
+          <div className="inline-flex flex-wrap rounded-lg border border-ink-200 dark:border-ink-700 p-0.5 bg-ink-50 dark:bg-ink-800/50">
+            <button
+              onClick={() => setWarehouse('all')}
+              className={cn(
+                'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
+                warehouse === 'all' ? 'bg-white dark:bg-ink-700 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white',
+              )}
+            >
+              Všetky sklady
+            </button>
+            {WAREHOUSES.map((w) => (
+              <button
+                key={w.id}
+                onClick={() => setWarehouse(w.id)}
+                className={cn(
+                  'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
+                  warehouse === w.id ? 'bg-white dark:bg-ink-700 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white',
+                )}
+              >
+                {w.short}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {warehouseTotals.map((w) => (
+            <button
+              key={w.id}
+              onClick={() => setWarehouse((cur) => (cur === w.id ? 'all' : w.id))}
+              className={cn(
+                'text-left p-3 rounded-lg border transition-colors',
+                warehouse === w.id
+                  ? 'border-brand-500 bg-brand-50 dark:bg-brand-600/10'
+                  : 'border-ink-200 dark:border-ink-700 bg-ink-50 dark:bg-ink-800/50 hover:border-brand-400',
+              )}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-semibold text-ink-900 dark:text-white text-sm">{w.name}</span>
+                <Badge tone={warehouse === w.id ? 'brand' : 'neutral'}>{formatNumber(w.units)} ks</Badge>
+              </div>
+              <p className="text-xs text-ink-500 dark:text-ink-300 flex items-center gap-1 mb-1.5">
+                <MapPin className="h-3 w-3" /> {w.address}
+              </p>
+              <p className="text-sm font-medium text-ink-700 dark:text-ink-200">{formatEUR(w.value)}</p>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -253,6 +330,7 @@ export function Warehouse() {
             </div>
             <span className="text-sm text-ink-500 dark:text-ink-300 hidden sm:inline">
               {filteredProducts.length} produktov
+              {warehouse !== 'all' && <span className="text-brand-500"> · sklad {WAREHOUSES.find((w) => w.id === warehouse)?.short}</span>}
             </span>
           </div>
 
@@ -302,7 +380,14 @@ export function Warehouse() {
                           </td>
                           <td className="py-3 px-2 text-ink-700 dark:text-ink-200 font-mono text-xs hidden md:table-cell">{p.sku}</td>
                           <td className="py-3 px-2 text-ink-700 dark:text-ink-200 hidden lg:table-cell">{p.brand}</td>
-                          <td className="py-3 px-2 text-right font-semibold text-ink-900 dark:text-white">{p.stock}</td>
+                          <td className="py-3 px-2 text-right">
+                            <span className="font-semibold text-ink-900 dark:text-white">{stk(p)}</span>
+                            {warehouse === 'all' && (
+                              <span className="block text-[10px] text-ink-400 font-normal whitespace-nowrap">
+                                BA {p.warehouseStock.bratislava} · TT {p.warehouseStock.trnava} · EXT {p.warehouseStock.externy}
+                              </span>
+                            )}
+                          </td>
                           <td className="py-3 px-2 text-right text-ink-500 dark:text-ink-300 hidden md:table-cell">{p.reserved}</td>
                           <td className="py-3 px-2 text-right text-ink-500 dark:text-ink-300 hidden md:table-cell">{p.minStock}</td>
                           <td className="py-3 px-2 hidden xl:table-cell">
@@ -310,8 +395,8 @@ export function Warehouse() {
                               <MapPin className="h-3 w-3" /> {p.location}
                             </span>
                           </td>
-                          <td className="py-3 px-2 text-right text-ink-700 dark:text-ink-200 hidden lg:table-cell">{formatEUR(p.stock * p.cost)}</td>
-                          <td className="py-3 px-2">{statusBadge(p)}</td>
+                          <td className="py-3 px-2 text-right text-ink-700 dark:text-ink-200 hidden lg:table-cell">{formatEUR(stk(p) * p.cost)}</td>
+                          <td className="py-3 px-2">{statusBadgeFor(stk(p), p.minStock)}</td>
                           <td className="py-3 px-4 text-right">
                             <button onClick={() => push(`Naskladnenie ${p.sku} – demo`)} className="p-1.5 rounded-md hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" title="Naskladniť">
                               <Plus className="h-4 w-4" />
@@ -326,18 +411,24 @@ export function Warehouse() {
                             <td colSpan={11} className="px-12 py-3">
                               <p className="text-xs font-medium text-ink-500 dark:text-ink-300 mb-2 uppercase tracking-wide">Varianty</p>
                               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">
-                                {p.variants.map((v) => (
-                                  <div key={v.id} className="bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 rounded-lg p-2.5">
-                                    <div className="flex items-center justify-between mb-1">
-                                      <span className="text-xs font-semibold text-ink-900 dark:text-white">{v.size || v.color}</span>
-                                      <Badge tone={v.stock === 0 ? 'danger' : v.stock <= 2 ? 'warning' : 'success'}>{v.stock} ks</Badge>
+                                {p.variants.map((v) => {
+                                  const vStk = warehouse === 'all' ? v.stock : v.warehouseStock[warehouse];
+                                  return (
+                                    <div key={v.id} className="bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 rounded-lg p-2.5">
+                                      <div className="flex items-center justify-between mb-1">
+                                        <span className="text-xs font-semibold text-ink-900 dark:text-white">{v.size || v.color}</span>
+                                        <Badge tone={vStk === 0 ? 'danger' : vStk <= 2 ? 'warning' : 'success'}>{vStk} ks</Badge>
+                                      </div>
+                                      <p className="text-[10px] text-ink-500 dark:text-ink-300 font-mono mb-1">{v.sku}</p>
+                                      <p className="text-[10px] text-ink-400 mb-1">
+                                        BA {v.warehouseStock.bratislava} · TT {v.warehouseStock.trnava} · EXT {v.warehouseStock.externy}
+                                      </p>
+                                      <p className="text-[10px] text-ink-500 dark:text-ink-300 flex items-center gap-1">
+                                        <MapPin className="h-2.5 w-2.5" /> {v.location}
+                                      </p>
                                     </div>
-                                    <p className="text-[10px] text-ink-500 dark:text-ink-300 font-mono mb-1">{v.sku}</p>
-                                    <p className="text-[10px] text-ink-500 dark:text-ink-300 flex items-center gap-1">
-                                      <MapPin className="h-2.5 w-2.5" /> {v.location}
-                                    </p>
-                                  </div>
-                                ))}
+                                  );
+                                })}
                               </div>
                             </td>
                           </tr>
@@ -381,10 +472,10 @@ export function Warehouse() {
                     {m.variant && <span className="text-ink-500 dark:text-ink-300"> · {m.variant}</span>}
                   </td>
                   <td className="py-2.5 px-2">
-                    <Badge tone={m.type === 'Príjem' ? 'success' : m.type === 'Výdaj' ? 'info' : m.type === 'Vrátenie' ? 'purple' : 'warning'}>{m.type}</Badge>
+                    <Badge tone={m.type === 'Príjem' ? 'success' : m.type === 'Výdaj' ? 'info' : m.type === 'Vrátenie' ? 'purple' : m.type === 'Presun' ? 'brand' : 'warning'}>{m.type}</Badge>
                   </td>
-                  <td className={cn('py-2.5 px-2 text-right font-semibold', m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
-                    {m.qty >= 0 ? '+' : ''}{m.qty}
+                  <td className={cn('py-2.5 px-2 text-right font-semibold', m.type === 'Presun' ? 'text-brand-500' : m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
+                    {m.type === 'Presun' ? `${m.qty} ks` : `${m.qty >= 0 ? '+' : ''}${m.qty}`}
                   </td>
                   <td className="py-2.5 px-2 text-ink-700 dark:text-ink-200">{m.user}</td>
                   <td className="py-2.5 px-5 text-ink-500 dark:text-ink-300 text-xs">{m.note || '—'}</td>
@@ -419,6 +510,12 @@ export function Warehouse() {
               {PRODUCTS.slice(0, 20).map((p) => <option key={p.id}>{p.name}</option>)}
             </select>
           </div>
+          <div className="md:col-span-2">
+            <label className="label">Cieľový sklad</label>
+            <select className="input" defaultValue={warehouse === 'all' ? 'bratislava' : warehouse}>
+              {WAREHOUSES.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+            </select>
+          </div>
           <div>
             <label className="label">Variant / veľkosť</label>
             <select className="input">
@@ -449,6 +546,60 @@ export function Warehouse() {
           <div className="md:col-span-2">
             <label className="label">Poznámka</label>
             <textarea className="input min-h-[80px]" placeholder="Voliteľná poznámka..." />
+          </div>
+        </div>
+      </Modal>
+
+      {/* Transfer between warehouses modal */}
+      <Modal
+        open={transferOpen}
+        onClose={() => setTransferOpen(false)}
+        title="Presun medzi skladmi"
+        description="Presunie kusy z jedného skladu do druhého. Zaznamená sa ako skladový pohyb typu Presun."
+        size="lg"
+        footer={
+          <>
+            <button className="btn-secondary" onClick={() => setTransferOpen(false)}>Zrušiť</button>
+            <button className="btn-primary" onClick={() => { push('Presun medzi skladmi uložený – demo'); setTransferOpen(false); }}>
+              <ArrowLeftRight className="h-4 w-4" /> Potvrdiť presun
+            </button>
+          </>
+        }
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="md:col-span-2">
+            <label className="label">Produkt</label>
+            <select className="input">
+              <option>Vyberte produkt...</option>
+              {PRODUCTS.slice(0, 20).map((p) => <option key={p.id}>{p.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Variant / veľkosť</label>
+            <select className="input">
+              <option>—</option>
+              <option>S</option><option>M</option><option>L</option><option>XL</option>
+            </select>
+          </div>
+          <div>
+            <label className="label">Množstvo</label>
+            <input className="input" type="number" defaultValue={1} min={1} />
+          </div>
+          <div>
+            <label className="label">Zo skladu</label>
+            <select className="input" defaultValue="trnava">
+              {WAREHOUSES.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Do skladu</label>
+            <select className="input" defaultValue="bratislava">
+              {WAREHOUSES.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label className="label">Poznámka</label>
+            <textarea className="input min-h-[70px]" placeholder="Napr. doplnenie kamennej predajne..." />
           </div>
         </div>
       </Modal>

@@ -10,6 +10,7 @@ export function KpiCard({
   spark,
   icon: Icon,
   tone = 'brand',
+  onClick,
 }: {
   label: string;
   value: string;
@@ -17,6 +18,7 @@ export function KpiCard({
   spark?: number[];
   icon: LucideIcon;
   tone?: 'brand' | 'blue' | 'emerald' | 'amber' | 'violet';
+  onClick?: () => void;
 }) {
   const tones = {
     brand: { bg: 'bg-brand-500/10', text: 'text-brand-500', stroke: '#ed1313' },
@@ -30,7 +32,16 @@ export function KpiCard({
   const data = spark?.map((v, i) => ({ i, v })) || [];
 
   return (
-    <div className="card p-4 flex flex-col">
+    <div
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
+      className={cn(
+        'card p-4 flex flex-col',
+        onClick && 'cursor-pointer transition-all duration-150 hover:border-brand-400/60 hover:shadow-card hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-brand-500/40',
+      )}
+    >
       <div className="flex items-center gap-2 mb-2">
         <div className={cn('h-7 w-7 rounded-lg flex items-center justify-center shrink-0', tones.bg, tones.text)}>
           <Icon className="h-4 w-4" />

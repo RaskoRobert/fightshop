@@ -1,10 +1,14 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Eye, Printer } from 'lucide-react';
+import { Search, Eye, Printer, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
-import { ORDERS } from '../data/orders';
+import { Modal } from '../components/ui/Modal';
+import { ORDERS, SHIPPING_FREE_THRESHOLD } from '../data/orders';
+import { CUSTOMERS } from '../data/customers';
+import { PRODUCTS } from '../data/products';
 import { formatEUR, formatDate } from '../lib/utils';
 import { useToast } from '../context/ToastContext';
+import type { Order, OrderItem, PaymentMethod, ShippingMethod } from '../types';
 
 const statusTones: Record<string, 'info' | 'warning' | 'purple' | 'success' | 'danger' | 'default'> = {
   'Nová': 'info', 'Spracováva sa': 'warning', 'Pripravená': 'purple', 'Odoslaná': 'purple',
@@ -15,15 +19,27 @@ const paymentTones: Record<string, 'info' | 'warning' | 'purple' | 'default'> = 
   'Kartou': 'info', 'Prevodom': 'purple', 'Dobierka': 'warning',
 };
 
+const SHIPPING_METHODS: ShippingMethod[] = ['DPD kuriér', 'Packeta', 'Osobný odber Bratislava'];
+const PAYMENT_METHODS: PaymentMethod[] = ['Kartou', 'Prevodom', 'Dobierka'];
+
+function shippingCost(method: ShippingMethod, subtotal: number) {
+  if (subtotal >= SHIPPING_FREE_THRESHOLD) return 0;
+  if (method === 'Osobný odber Bratislava') return 0;
+  if (method === 'Packeta') return 2.99;
+  return 4.5;
+}
+
 export function Orders() {
   const { push } = useToast();
+  const [orders, setOrders] = useState<Order[]>(() => [...ORDERS]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [payment, setPayment] = useState('');
   const [period, setPeriod] = useState('30');
+  const [newOpen, setNewOpen] = useState(false);
 
   const filtered = useMemo(() => {
-    let list = ORDERS;
+    let list = orders;
     if (search) {
       const s = search.toLowerCase();
       list = list.filter((o) => o.number.toLowerCase().includes(s) || o.customerName.toLowerCase().includes(s) || o.email.toLowerCase().includes(s));
@@ -31,13 +47,29 @@ export function Orders() {
     if (status) list = list.filter((o) => o.status === status);
     if (payment) list = list.filter((o) => o.payment === payment);
     return list;
-  }, [search, status, payment]);
+  }, [orders, search, status, payment]);
 
   const totals = useMemo(() => ({
     count: filtered.length,
     revenue: filtered.filter((o) => o.status !== 'Stornovaná').reduce((s, o) => s + o.total, 0),
     pending: filtered.filter((o) => ['Nová', 'Spracováva sa', 'Pripravená'].includes(o.status)).length,
   }), [filtered]);
+
+  const nextNumber = useMemo(() => {
+    const max = orders.reduce((m, o) => {
+      const n = parseInt(o.number.replace(/\D/g, ''), 10);
+      return isNaN(n) ? m : Math.max(m, n);
+    }, 1000);
+    return `OBJ-${max + 1}`;
+  }, [orders]);
+
+  const handleCreate = (order: Order) => {
+    // Pridáme aj do zdieľaného zoznamu, aby fungoval detail objednávky.
+    ORDERS.unshift(order);
+    setOrders((arr) => [order, ...arr]);
+    push(`Objednávka ${order.number} vytvorená`);
+    setNewOpen(false);
+  };
 
   return (
     <div className="space-y-5 max-w-[1700px]">
@@ -48,6 +80,9 @@ export function Orders() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => push('Export pripravený – demo')} className="btn-secondary text-sm">Export CSV</button>
+          <button onClick={() => setNewOpen(true)} className="btn-primary text-sm">
+            <Plus className="h-4 w-4" /> Nová objednávka
+          </button>
         </div>
       </div>
 
@@ -134,6 +169,262 @@ export function Orders() {
           </table>
         </div>
       </div>
+
+      <NewOrderModal open={newOpen} onClose={() => setNewOpen(false)} onCreate={handleCreate} nextNumber={nextNumber} />
     </div>
+  );
+}
+
+interface LineItem {
+  productId: string;
+  variant: string;
+  qty: number;
+}
+
+function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
+  open: boolean;
+  onClose: () => void;
+  onCreate: (order: Order) => void;
+  nextNumber: string;
+}) {
+  const { push } = useToast();
+  const [customerId, setCustomerId] = useState('');
+  const [manualName, setManualName] = useState('');
+  const [manualEmail, setManualEmail] = useState('');
+  const [manualPhone, setManualPhone] = useState('');
+  const [items, setItems] = useState<LineItem[]>([{ productId: '', variant: '', qty: 1 }]);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Kartou');
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('DPD kuriér');
+  const [address, setAddress] = useState('');
+  const [note, setNote] = useState('');
+
+  const customer = CUSTOMERS.find((c) => c.id === customerId);
+
+  const reset = () => {
+    setCustomerId('');
+    setManualName('');
+    setManualEmail('');
+    setManualPhone('');
+    setItems([{ productId: '', variant: '', qty: 1 }]);
+    setPaymentMethod('Kartou');
+    setShippingMethod('DPD kuriér');
+    setAddress('');
+    setNote('');
+  };
+
+  const onPickCustomer = (id: string) => {
+    setCustomerId(id);
+    const c = CUSTOMERS.find((x) => x.id === id);
+    if (c) setAddress(c.address);
+  };
+
+  const setItem = (idx: number, patch: Partial<LineItem>) =>
+    setItems((arr) => arr.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
+  const addItem = () => setItems((arr) => [...arr, { productId: '', variant: '', qty: 1 }]);
+  const removeItem = (idx: number) => setItems((arr) => (arr.length === 1 ? arr : arr.filter((_, i) => i !== idx)));
+
+  const validItems = items.filter((it) => it.productId);
+  const subtotal = validItems.reduce((s, it) => {
+    const p = PRODUCTS.find((x) => x.id === it.productId);
+    if (!p) return s;
+    return s + (p.salePrice ?? p.price) * it.qty;
+  }, 0);
+  const shipping = shippingCost(shippingMethod, subtotal);
+  const total = subtotal + shipping;
+  const vat = total > 0 ? (total / 1.2) * 0.2 : 0;
+
+  const create = () => {
+    if (validItems.length === 0) { push('Pridajte aspoň jednu položku', 'error'); return; }
+
+    const customerName = customer ? customer.name : (manualName.trim() || 'Neregistrovaný zákazník');
+    const email = customer ? customer.email : manualEmail.trim();
+    const phone = customer ? customer.phone : manualPhone.trim();
+    const fullAddress = address || customer?.address || '';
+
+    const date = new Date().toISOString();
+    const orderItems: OrderItem[] = validItems.map((it) => {
+      const p = PRODUCTS.find((x) => x.id === it.productId)!;
+      return {
+        productId: p.id,
+        name: p.name,
+        variant: it.variant || undefined,
+        qty: it.qty,
+        price: p.salePrice ?? p.price,
+        imageColor: p.imageColor,
+        imageEmoji: p.imageEmoji,
+      };
+    });
+
+    const order: Order = {
+      id: `o-${nextNumber}`,
+      number: nextNumber,
+      date,
+      customerId: customer?.id ?? '',
+      customerName,
+      email,
+      phone,
+      items: orderItems,
+      subtotal,
+      shipping,
+      vat,
+      total,
+      status: 'Nová',
+      payment: paymentMethod,
+      shippingMethod,
+      shippingAddress: fullAddress,
+      billingAddress: fullAddress,
+      note: note || undefined,
+      timeline: [{ status: 'Vytvorená', date }],
+    };
+
+    onCreate(order);
+    reset();
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={() => { reset(); onClose(); }}
+      title={`Nová objednávka ${nextNumber}`}
+      description="Manuálne vytvorenie objednávky priamo z CRM – napr. telefonická alebo predajná objednávka."
+      size="2xl"
+      footer={
+        <>
+          <button className="btn-secondary" onClick={() => { reset(); onClose(); }}>Zrušiť</button>
+          <button className="btn-primary" onClick={create}>
+            <Plus className="h-4 w-4" /> Vytvoriť objednávku
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        {/* Customer */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="label">Zákazník <span className="text-ink-400 normal-case">(voliteľné)</span></label>
+            <select className="input" value={customerId} onChange={(e) => onPickCustomer(e.target.value)}>
+              <option value="">— Neregistrovaný zákazník —</option>
+              {CUSTOMERS.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.email}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Dodacia adresa</label>
+            <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Ulica, mesto, PSČ" />
+          </div>
+          {!customerId && (
+            <>
+              <div className="md:col-span-2 -mb-1">
+                <p className="text-xs text-ink-500 dark:text-ink-300">Bez výberu zákazníka môžete zadať údaje ručne (napr. predaj na predajni). Polia sú voliteľné.</p>
+              </div>
+              <div>
+                <label className="label">Meno zákazníka</label>
+                <input className="input" value={manualName} onChange={(e) => setManualName(e.target.value)} placeholder="napr. Predaj na predajni" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label">E-mail</label>
+                  <input className="input" type="email" value={manualEmail} onChange={(e) => setManualEmail(e.target.value)} placeholder="—" />
+                </div>
+                <div>
+                  <label className="label">Telefón</label>
+                  <input className="input" value={manualPhone} onChange={(e) => setManualPhone(e.target.value)} placeholder="—" />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Items */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="label mb-0">Položky objednávky</label>
+            <button onClick={addItem} className="btn-secondary text-xs py-1">
+              <Plus className="h-3.5 w-3.5" /> Pridať položku
+            </button>
+          </div>
+          <div className="space-y-2">
+            {items.map((it, idx) => {
+              const p = PRODUCTS.find((x) => x.id === it.productId);
+              const lineTotal = p ? (p.salePrice ?? p.price) * it.qty : 0;
+              return (
+                <div key={idx} className="grid grid-cols-12 gap-2 items-end">
+                  <div className="col-span-12 sm:col-span-6">
+                    {idx === 0 && <label className="label">Produkt</label>}
+                    <select className="input" value={it.productId} onChange={(e) => setItem(idx, { productId: e.target.value, variant: '' })}>
+                      <option value="">Vyberte produkt...</option>
+                      {PRODUCTS.map((prod) => <option key={prod.id} value={prod.id}>{prod.name}</option>)}
+                    </select>
+                  </div>
+                  <div className="col-span-5 sm:col-span-3">
+                    {idx === 0 && <label className="label">Variant</label>}
+                    <select className="input" value={it.variant} onChange={(e) => setItem(idx, { variant: e.target.value })} disabled={!p || p.variants.length === 0}>
+                      <option value="">{p && p.variants.length > 0 ? '—' : 'bez variantu'}</option>
+                      {p?.variants.map((v) => {
+                        const lbl = v.size || v.color || v.sku;
+                        return <option key={v.id} value={lbl}>{lbl}</option>;
+                      })}
+                    </select>
+                  </div>
+                  <div className="col-span-4 sm:col-span-2">
+                    {idx === 0 && <label className="label">Počet</label>}
+                    <input className="input" type="number" min={1} value={it.qty} onChange={(e) => setItem(idx, { qty: Math.max(1, parseInt(e.target.value, 10) || 1) })} />
+                  </div>
+                  <div className="col-span-3 sm:col-span-1 flex items-center gap-1">
+                    <button onClick={() => removeItem(idx)} className="p-2 rounded-md hover:bg-red-500/10 text-red-500 disabled:opacity-30" disabled={items.length === 1} title="Odstrániť">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  {p && (
+                    <div className="col-span-12 -mt-1 text-xs text-ink-500 dark:text-ink-300 text-right">
+                      {it.qty} × {formatEUR(p.salePrice ?? p.price)} = <span className="font-medium text-ink-700 dark:text-ink-200">{formatEUR(lineTotal)}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Shipping & payment */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="label">Spôsob dopravy</label>
+            <select className="input" value={shippingMethod} onChange={(e) => setShippingMethod(e.target.value as ShippingMethod)}>
+              {SHIPPING_METHODS.map((m) => <option key={m}>{m}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Spôsob platby</label>
+            <select className="input" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}>
+              {PAYMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label className="label">Poznámka</label>
+            <textarea className="input min-h-[60px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Voliteľná poznámka k objednávke..." />
+          </div>
+        </div>
+
+        {/* Summary */}
+        <div className="rounded-lg bg-ink-50 dark:bg-ink-800/50 p-4 space-y-1.5">
+          <div className="flex justify-between text-sm">
+            <span className="text-ink-500 dark:text-ink-300">Medzisúčet</span>
+            <span className="text-ink-900 dark:text-white">{formatEUR(subtotal)}</span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-ink-500 dark:text-ink-300">Doprava {shipping === 0 && subtotal > 0 && <span className="text-emerald-500">(zadarmo)</span>}</span>
+            <span className="text-ink-900 dark:text-white">{formatEUR(shipping)}</span>
+          </div>
+          <div className="flex justify-between text-xs text-ink-400">
+            <span>z toho DPH 20 %</span>
+            <span>{formatEUR(vat)}</span>
+          </div>
+          <div className="flex justify-between text-base font-bold pt-2 border-t border-ink-200 dark:border-ink-700">
+            <span className="text-ink-900 dark:text-white">Spolu</span>
+            <span className="text-ink-900 dark:text-white">{formatEUR(total)}</span>
+          </div>
+        </div>
+      </div>
+    </Modal>
   );
 }

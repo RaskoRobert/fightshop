@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Eye, Download, Mail, Search, FileText, CheckCircle2, AlertCircle, XCircle } from 'lucide-react';
+import { Eye, Download, Mail, Search, FileText, CheckCircle2, AlertCircle, XCircle, RefreshCw, Plus, Pencil, Plug } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
 import { INVOICES } from '../data/invoices';
@@ -35,9 +35,39 @@ export function Invoicing() {
 
   return (
     <div className="space-y-5 max-w-[1700px]">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Fakturácia</h1>
-        <p className="text-sm text-ink-500 dark:text-ink-300">Automaticky vystavované faktúry pri zmene objednávky na „Odoslaná" alebo „Zaplatená".</p>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Fakturácia</h1>
+          <p className="text-sm text-ink-500 dark:text-ink-300">Faktúry sa generujú automaticky pri zmene objednávky na „Odoslaná" alebo „Zaplatená" a synchronizujú sa do <strong>mPohoda</strong>. Možná je aj manuálna úprava.</p>
+        </div>
+        <div className="flex gap-2 self-start">
+          <button onClick={() => push('Nová faktúra – editor (demo)')} className="btn-secondary text-sm">
+            <Plus className="h-4 w-4" /> Nová faktúra
+          </button>
+          <button onClick={() => push('Faktúry synchronizované s mPohoda – demo')} className="btn-primary text-sm">
+            <RefreshCw className="h-4 w-4" /> Synchronizovať s mPohoda
+          </button>
+        </div>
+      </div>
+
+      {/* mPohoda integration strip */}
+      <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-l-emerald-500">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+            <Plug className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-ink-900 dark:text-white flex items-center gap-2">
+              mPohoda <Badge tone="success">Pripojené</Badge>
+            </p>
+            <p className="text-xs text-ink-500 dark:text-ink-300">
+              Posledná synchronizácia: dnes 14:32 · {INVOICES.length} faktúr odoslaných do účtovníctva
+            </p>
+          </div>
+        </div>
+        <button onClick={() => push('Synchronizácia s mPohoda spustená – demo')} className="btn-secondary text-sm self-start sm:self-auto">
+          <RefreshCw className="h-4 w-4" /> Synchronizovať teraz
+        </button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -111,6 +141,7 @@ export function Invoicing() {
                   </td>
                   <td className="py-3 px-4 text-right">
                     <button onClick={() => setSelected(inv)} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Zobraziť"><Eye className="h-4 w-4" /></button>
+                    <button onClick={() => push(`Editor faktúry ${inv.number} – demo`)} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Upraviť"><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => push(`PDF ${inv.number} stiahnuté – demo`)} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Stiahnuť PDF"><Download className="h-4 w-4" /></button>
                     <button onClick={() => push(`Faktúra ${inv.number} odoslaná emailom – demo`)} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Odoslať email"><Mail className="h-4 w-4" /></button>
                   </td>

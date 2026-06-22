@@ -9,6 +9,7 @@ import {
   FileText,
   BarChart3,
   Megaphone,
+  Images,
   Truck,
   UserCog,
   Settings,
@@ -186,6 +187,10 @@ export function Sidebar({
         <NavLink to="/marketing" className={({ isActive }) => cn('nav-link', isActive && 'nav-link-active', collapsed && 'justify-center')} title={collapsed ? 'Marketing' : undefined}>
           <Megaphone className="h-5 w-5 shrink-0" />
           {!collapsed && <span className="flex-1">Marketing / Zľavy</span>}
+        </NavLink>
+        <NavLink to="/bannery" className={({ isActive }) => cn('nav-link', isActive && 'nav-link-active', collapsed && 'justify-center')} title={collapsed ? 'Bannery' : undefined}>
+          <Images className="h-5 w-5 shrink-0" />
+          {!collapsed && <span className="flex-1">Bannery</span>}
         </NavLink>
         <NavLink to="/doprava" className={({ isActive }) => cn('nav-link', isActive && 'nav-link-active', collapsed && 'justify-center')} title={collapsed ? 'Doprava' : undefined}>
           <Truck className="h-5 w-5 shrink-0" />

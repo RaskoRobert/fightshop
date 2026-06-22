@@ -29,6 +29,19 @@ export interface TeamMember {
 
 export type StockStatus = 'Skladom' | 'Nízky stav' | 'Vypredané' | 'Na ceste';
 
+export type WarehouseId = 'bratislava' | 'trnava' | 'externy';
+
+export interface WarehouseInfo {
+  id: WarehouseId;
+  name: string;
+  short: string;
+  city: string;
+  address: string;
+}
+
+/** Rozdelenie skladových zásob do troch skladov. */
+export type WarehouseStock = Record<WarehouseId, number>;
+
 export interface Variant {
   id: string;
   size?: string;
@@ -37,6 +50,7 @@ export interface Variant {
   stock: number;
   reserved?: number;
   location?: string;
+  warehouseStock: WarehouseStock;
 }
 
 export interface Product {
@@ -60,6 +74,7 @@ export interface Product {
   reserved: number;
   minStock: number;
   location: string;
+  warehouseStock: WarehouseStock;
   cost: number;
   status: 'Aktívny' | 'Skrytý' | 'Výpredaj' | 'Koncept';
   createdAt: string;
@@ -149,10 +164,35 @@ export interface StockMovement {
   date: string;
   productName: string;
   variant?: string;
-  type: 'Príjem' | 'Výdaj' | 'Korekcia' | 'Vrátenie';
+  type: 'Príjem' | 'Výdaj' | 'Korekcia' | 'Vrátenie' | 'Presun';
   qty: number;
   user: string;
   note?: string;
+  /** Sklad, ktorého sa pohyb týka (pri presune zdrojový sklad). */
+  warehouse?: string;
+  /** Cieľový sklad pri presune medzi skladmi. */
+  warehouseTo?: string;
+}
+
+export type BannerStatus = 'Aktívny' | 'Naplánovaný' | 'Neaktívny' | 'Ukončený';
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** Umiestnenie na hlavnej stránke eshopu. */
+  position: string;
+  link: string;
+  /** Pozadie náhľadu (gradient CSS alebo farba). */
+  background: string;
+  emoji: string;
+  status: BannerStatus;
+  startDate: string;
+  endDate: string;
+  /** Poradie zobrazenia v rámci pozície. */
+  order: number;
+  impressions: number;
+  clicks: number;
 }
 
 export interface Coupon {

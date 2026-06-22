@@ -1,14 +1,39 @@
 import { useState } from 'react';
-import { Plus, Percent, Mail, Users, TrendingUp, Tag, Trash2, Pencil, Megaphone } from 'lucide-react';
+import { Plus, Percent, Mail, Users, TrendingUp, Tag, Trash2, Pencil, Megaphone, Send } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
 import { COUPONS } from '../data/movements';
 import { formatDate } from '../lib/utils';
 import { useToast } from '../context/ToastContext';
 
+interface Campaign { name: string; date: string; sent: number; opens: number; }
+
+const INITIAL_CAMPAIGNS: Campaign[] = [
+  { name: 'Jarná kolekcia Octagon', date: '2026-05-20', sent: 2812, opens: 1102 },
+  { name: 'Nové BJJ kimoná Fairtex', date: '2026-05-05', sent: 2784, opens: 968 },
+  { name: 'Bandáže a chrániče -10 %', date: '2026-04-22', sent: 2740, opens: 1042 },
+];
+
+const EMPTY_CAMPAIGN = { name: '', subject: '', segment: 'Všetci odberatelia', schedule: '', content: '' };
+
 export function Marketing() {
   const { push } = useToast();
   const [couponOpen, setCouponOpen] = useState(false);
+  const [campaignOpen, setCampaignOpen] = useState(false);
+  const [campaigns, setCampaigns] = useState<Campaign[]>(INITIAL_CAMPAIGNS);
+  const [campaign, setCampaign] = useState(EMPTY_CAMPAIGN);
+
+  const setC = (k: keyof typeof EMPTY_CAMPAIGN, v: string) => setCampaign((c) => ({ ...c, [k]: v }));
+
+  const createCampaign = () => {
+    if (!campaign.name.trim()) { push('Zadajte názov kampane', 'error'); return; }
+    if (!campaign.subject.trim()) { push('Zadajte predmet emailu', 'error'); return; }
+    const date = campaign.schedule ? campaign.schedule.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    setCampaigns((arr) => [{ name: campaign.name, date, sent: 0, opens: 0 }, ...arr]);
+    push(campaign.schedule ? `Kampaň „${campaign.name}" naplánovaná` : `Kampaň „${campaign.name}" vytvorená`);
+    setCampaign(EMPTY_CAMPAIGN);
+    setCampaignOpen(false);
+  };
 
   return (
     <div className="space-y-5 max-w-[1700px]">
@@ -117,7 +142,7 @@ export function Marketing() {
             <h3 className="font-semibold text-ink-900 dark:text-white flex items-center gap-2">
               <Mail className="h-5 w-5 text-sky-500" /> Newsletter
             </h3>
-            <button onClick={() => push('Editor kampane – demo')} className="btn-primary text-sm">
+            <button onClick={() => setCampaignOpen(true)} className="btn-primary text-sm">
               <Megaphone className="h-4 w-4" /> Vytvoriť kampaň
             </button>
           </div>
@@ -137,17 +162,17 @@ export function Marketing() {
           </div>
           <p className="text-xs uppercase tracking-wide text-ink-500 dark:text-ink-300 mb-2">Posledné kampane</p>
           <div className="space-y-2">
-            {[
-              { name: 'Jarná kolekcia Octagon', date: '2026-05-20', sent: 2812, opens: 1102 },
-              { name: 'Nové BJJ kimoná Fairtex', date: '2026-05-05', sent: 2784, opens: 968 },
-              { name: 'Bandáže a chrániče -10 %', date: '2026-04-22', sent: 2740, opens: 1042 },
-            ].map((c) => (
-              <div key={c.name} className="flex items-center justify-between text-sm">
+            {campaigns.map((c) => (
+              <div key={`${c.name}-${c.date}`} className="flex items-center justify-between text-sm">
                 <div>
                   <p className="font-medium text-ink-900 dark:text-white">{c.name}</p>
-                  <p className="text-xs text-ink-500 dark:text-ink-300">Odoslané {formatDate(c.date)} · {c.sent} kontaktov</p>
+                  <p className="text-xs text-ink-500 dark:text-ink-300">
+                    {c.sent > 0 ? `Odoslané ${formatDate(c.date)} · ${c.sent} kontaktov` : `Naplánované na ${formatDate(c.date)}`}
+                  </p>
                 </div>
-                <p className="text-xs text-emerald-500 font-medium">{((c.opens / c.sent) * 100).toFixed(1)} % otv.</p>
+                {c.sent > 0
+                  ? <p className="text-xs text-emerald-500 font-medium">{((c.opens / c.sent) * 100).toFixed(1)} % otv.</p>
+                  : <Badge tone="info">Naplánovaná</Badge>}
               </div>
             ))}
           </div>
@@ -171,6 +196,38 @@ export function Marketing() {
             <div><label className="label">Platí do</label><input className="input" type="date" /></div>
           </div>
           <div><label className="label">Max. použití</label><input className="input" type="number" placeholder="100" /></div>
+        </div>
+      </Modal>
+
+      <Modal open={campaignOpen} onClose={() => setCampaignOpen(false)} title="Nová e-mailová kampaň" size="lg"
+        description="Vytvorte alebo naplánujte newsletter pre zvolený segment odberateľov."
+        footer={<>
+          <button className="btn-secondary" onClick={() => setCampaignOpen(false)}>Zrušiť</button>
+          <button className="btn-primary" onClick={createCampaign}>
+            <Send className="h-4 w-4" /> {campaign.schedule ? 'Naplánovať' : 'Vytvoriť kampaň'}
+          </button>
+        </>}
+      >
+        <div className="space-y-4">
+          <div><label className="label">Názov kampane</label><input className="input" value={campaign.name} onChange={(e) => setC('name', e.target.value)} placeholder="Letná kolekcia 2026" /></div>
+          <div><label className="label">Predmet emailu</label><input className="input" value={campaign.subject} onChange={(e) => setC('subject', e.target.value)} placeholder="🔥 Nová letná kolekcia s -25 %" /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label">Segment príjemcov</label>
+              <select className="input" value={campaign.segment} onChange={(e) => setC('segment', e.target.value)}>
+                <option>Všetci odberatelia</option>
+                <option>VIP zákazníci</option>
+                <option>Vracajúci sa</option>
+                <option>Noví zákazníci</option>
+                <option>Neaktívni (90+ dní)</option>
+              </select>
+            </div>
+            <div><label className="label">Naplánovať odoslanie</label><input className="input" type="datetime-local" value={campaign.schedule} onChange={(e) => setC('schedule', e.target.value)} /></div>
+          </div>
+          <div><label className="label">Obsah správy</label><textarea className="input min-h-[120px]" value={campaign.content} onChange={(e) => setC('content', e.target.value)} placeholder="Text newslettera..." /></div>
+          <p className="text-xs text-ink-500 dark:text-ink-300">
+            {campaign.schedule ? `Kampaň bude odoslaná ${campaign.schedule.replace('T', ' ')}.` : 'Bez naplánovania sa kampaň odošle okamžite.'}
+          </p>
         </div>
       </Modal>
     </div>

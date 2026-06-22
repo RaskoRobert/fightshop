@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 export function Settings() {
   const { push } = useToast();
   const [autoInvoice, setAutoInvoice] = useState(true);
+  const [mPohodaSync, setMPohodaSync] = useState(true);
   const [autoBackup, setAutoBackup] = useState(true);
   const [newsletterOptIn, setNewsletterOptIn] = useState(false);
 
@@ -53,6 +54,21 @@ export function Settings() {
               </div>
               <Toggle checked={autoInvoice} onChange={setAutoInvoice} />
             </div>
+            <div className="flex items-start justify-between gap-3 p-3 rounded-lg bg-ink-50 dark:bg-ink-800/50">
+              <div>
+                <p className="font-medium text-ink-900 dark:text-white text-sm flex items-center gap-2">
+                  Synchronizácia do mPohoda <Badge tone="success">Pripojené</Badge>
+                </p>
+                <p className="text-xs text-ink-500 dark:text-ink-300 mt-0.5">Vystavené faktúry sa automaticky odošlú do účtovníctva mPohoda. Posledná synchronizácia: dnes 14:32.</p>
+              </div>
+              <Toggle checked={mPohodaSync} onChange={setMPohodaSync} />
+            </div>
+            {mPohodaSync && (
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="label">mPohoda – IČO firmy</label><input className="input font-mono" defaultValue="12345678" /></div>
+                <div><label className="label">mPohoda – API token</label><input className="input font-mono" type="password" defaultValue="mp_live_••••••••" /></div>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div><label className="label">Formát čísla faktúry</label><input className="input font-mono" defaultValue="FA2026-NNNN" /></div>
               <div><label className="label">Splatnosť (dní)</label><input className="input" type="number" defaultValue={14} /></div>
@@ -93,7 +109,7 @@ export function Settings() {
               { name: 'GoPay (platobná brána)', status: 'connected' },
               { name: 'DPD Online (kuriér)', status: 'connected' },
               { name: 'Packeta API', status: 'connected' },
-              { name: 'Pohoda – účtovníctvo', status: 'connected' },
+              { name: 'mPohoda – fakturácia & účtovníctvo', status: 'connected' },
               { name: 'Mailchimp – newsletter', status: 'connected' },
               { name: 'Heureka.sk', status: 'pending' },
               { name: 'Google Merchant Center', status: 'disconnected' },

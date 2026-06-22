@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Plus, Search, Pencil, ShieldCheck, Trash2, UserX, Mail, Save } from 'lucide-react';
+import { Plus, Search, Pencil, ShieldCheck, Trash2, UserX, Mail, Save, KeyRound, Check, X } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Modal';
 import { Toggle } from '../components/ui/Toggle';
@@ -14,8 +14,38 @@ export function Team() {
   const [search, setSearch] = useState('');
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editMember, setEditMember] = useState<TeamMember | null>(null);
+  const [pwdMember, setPwdMember] = useState<TeamMember | null>(null);
+  const [newPwd, setNewPwd] = useState('');
+  const [confirmPwd, setConfirmPwd] = useState('');
+  const [forceChange, setForceChange] = useState(true);
   const [activeRole, setActiveRole] = useState<Role>('Administrátor');
   const [rolePerms, setRolePerms] = useState<Permissions>(ROLE_PRESETS['Administrátor']);
+
+  const strength = (() => {
+    let s = 0;
+    if (newPwd.length >= 8) s++;
+    if (/[A-Z]/.test(newPwd)) s++;
+    if (/[0-9]/.test(newPwd)) s++;
+    if (/[^A-Za-z0-9]/.test(newPwd)) s++;
+    return s;
+  })();
+  const strengthLabel = ['Slabé', 'Slabé', 'Stredné', 'Dobré', 'Silné'][strength];
+  const strengthColor = ['bg-red-500', 'bg-red-500', 'bg-amber-500', 'bg-emerald-500', 'bg-emerald-600'][strength];
+
+  const openPwd = (m: TeamMember) => { setPwdMember(m); setNewPwd(''); setConfirmPwd(''); setForceChange(true); };
+  const savePassword = () => {
+    if (!newPwd) { push('Zadajte nové heslo', 'error'); return; }
+    if (newPwd !== confirmPwd) { push('Heslá sa nezhodujú', 'error'); return; }
+    if (strength < 2) { push('Heslo je príliš slabé', 'error'); return; }
+    push(`Heslo pre ${pwdMember?.name} bolo zmenené`);
+    setPwdMember(null); setNewPwd(''); setConfirmPwd('');
+  };
+  const genPassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+    let p = '';
+    for (let i = 0; i < 14; i++) p += chars[Math.floor(Math.random() * chars.length)];
+    setNewPwd(p); setConfirmPwd(p);
+  };
 
   const filtered = useMemo(() => {
     if (!search) return members;
@@ -94,6 +124,9 @@ export function Team() {
                     <td className="py-3 px-4 text-right">
                       <button onClick={() => setEditMember(m)} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Upraviť">
                         <Pencil className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => openPwd(m)} className="p-1.5 rounded hover:bg-sky-500/10 text-sky-600 dark:text-sky-400" title="Zmeniť heslo">
+                        <KeyRound className="h-4 w-4" />
                       </button>
                       <button onClick={() => push(`${m.name} deaktivovaný – demo`)} className="p-1.5 rounded hover:bg-amber-500/10 text-amber-600" title="Deaktivovať">
                         <UserX className="h-4 w-4" />
@@ -211,6 +244,69 @@ export function Team() {
                 <option>Aktívny</option><option>Pozvaný</option><option>Neaktívny</option>
               </select>
             </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Change password modal */}
+      <Modal open={!!pwdMember} onClose={() => setPwdMember(null)} title={`Zmena hesla: ${pwdMember?.name}`} size="md"
+        description="Ako administrátor môžete nastaviť nové heslo pre tohto používateľa CRM."
+        footer={<>
+          <button className="btn-secondary" onClick={() => setPwdMember(null)}>Zrušiť</button>
+          <button className="btn-primary" onClick={savePassword}>
+            <KeyRound className="h-4 w-4" /> Nastaviť heslo
+          </button>
+        </>}
+      >
+        {pwdMember && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-ink-50 dark:bg-ink-800/50">
+              <div className="h-9 w-9 rounded-full flex items-center justify-center text-white text-xs font-semibold" style={{ background: pwdMember.avatarColor }}>
+                {pwdMember.name.split(' ').map((p) => p[0]).join('').slice(0, 2)}
+              </div>
+              <div>
+                <p className="font-medium text-ink-900 dark:text-white text-sm">{pwdMember.name}</p>
+                <p className="text-xs text-ink-500 dark:text-ink-300">{pwdMember.email}</p>
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="label mb-0">Nové heslo</label>
+                <button type="button" onClick={genPassword} className="text-xs text-brand-500 font-medium hover:underline">Vygenerovať</button>
+              </div>
+              <input className="input" type="text" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="Zadajte nové heslo" />
+              {newPwd && (
+                <div className="mt-2">
+                  <div className="flex gap-1 mb-1">
+                    {[0, 1, 2, 3].map((i) => (
+                      <div key={i} className={cn('h-1 flex-1 rounded-full', i < strength ? strengthColor : 'bg-ink-200 dark:bg-ink-700')} />
+                    ))}
+                  </div>
+                  <p className="text-xs text-ink-500 dark:text-ink-300">Sila hesla: <span className="font-medium">{strengthLabel}</span></p>
+                  <ul className="mt-2 grid grid-cols-2 gap-1 text-xs">
+                    {[
+                      { ok: newPwd.length >= 8, label: 'Aspoň 8 znakov' },
+                      { ok: /[A-Z]/.test(newPwd), label: 'Veľké písmeno' },
+                      { ok: /[0-9]/.test(newPwd), label: 'Číslo' },
+                      { ok: /[^A-Za-z0-9]/.test(newPwd), label: 'Špeciálny znak' },
+                    ].map((c) => (
+                      <li key={c.label} className={cn('flex items-center gap-1', c.ok ? 'text-emerald-500' : 'text-ink-400')}>
+                        {c.ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                        {c.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            <div>
+              <label className="label">Potvrdiť heslo</label>
+              <input className="input" type="text" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} placeholder="Zopakujte heslo" />
+            </div>
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" checked={forceChange} onChange={(e) => setForceChange(e.target.checked)} className="rounded border-ink-300 dark:border-ink-600 text-brand-600 focus:ring-brand-500" />
+              <span className="text-sm text-ink-700 dark:text-ink-200">Vyžiadať zmenu hesla pri ďalšom prihlásení</span>
+            </label>
           </div>
         )}
       </Modal>

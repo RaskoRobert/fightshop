@@ -43,16 +43,17 @@ Aplikácia bude bežať na **http://localhost:5173**.
 | `/login`           | Prihlásenie (split-screen, brandový vizuál)                              |
 | `/zabudnute-heslo` | Obnova hesla                                                              |
 | `/dashboard`       | KPI karty, vývoj tržieb, top kategórie, najnovšie objednávky             |
-| `/objednavky`      | Tabuľka objednávok s filtrami, stavový badge                             |
+| `/objednavky`      | Tabuľka objednávok s filtrami, stavový badge, **manuálne vytvorenie objednávky** |
 | `/objednavky/:id`  | Detail objednávky s timeline stavov, položky, faktúra                    |
 | `/produkty`        | Katalóg, prepínač list/grid, filtre, **„+ Pridať produkt"** formulár     |
-| `/sklad`           | Strom kategórií (presne podľa Fightshop.sk), rozklikávacie varianty      |
+| `/sklad`           | Strom kategórií (presne podľa Fightshop.sk), **3 sklady (Bratislava / Trnava / externý)**, presun medzi skladmi |
 | `/sklad/:kategoria`| Sklad filtrovaný podľa kategórie                                          |
-| `/sklad/pohyby`    | História skladových pohybov, príjmy/výdaje/korekcie                      |
+| `/sklad/pohyby`    | História skladových pohybov – príjmy/výdaje/korekcie/**presuny medzi skladmi** |
 | `/zakaznici`       | CRM, segmenty, detail s históriou objednávok                              |
-| `/fakturacia`      | Faktúry + náhľad reálne vyzerajúcej slovenskej faktúry (s QR placeholderom) |
+| `/fakturacia`      | Faktúry + náhľad slovenskej faktúry (QR placeholder), **integrácia mPohoda** + automatické generovanie |
 | `/statistiky`      | Tržby, AOV, kategórie, značky, doprava, platby, regióny, konverzný lievik|
 | `/marketing`       | Kupóny, akcie, newsletter, kampane                                        |
+| `/bannery`         | **Správa bannerov hlavnej stránky** – plánovanie, poradie, štatistiky preklikov |
 | `/doprava`         | DPD, Packeta, osobný odber, platobné metódy, prah „dopravy zadarmo"      |
 | `/tim`             | Členovia tímu + **matica permisií modul × právo** (Administrátor/Manažér/Skladník/Účtovník/Podpora/Marketing) |
 | `/nastavenia`      | Firemné údaje, fakturácia, lokalizácia, integrácie, zálohy                |
@@ -72,6 +73,10 @@ Aplikácia bude bežať na **http://localhost:5173**.
 - **Modály** – Pridať produkt, Pridať zákazníka, Pozvať používateľa, Náhľad faktúry, Detail produktu/zákazníka.
 - **Recharts grafy** – plošný graf tržieb, donut objednávok, bar chart kategórií/značiek, AOV line chart, konverzný lievik, sparkline v KPI kartách.
 - **Skladová matica permisií** – modul × právo (Zobraziť / Vytvárať / Upravovať / Mazať / Exportovať) s prepínateľnými togglemi.
+- **Tri sklady** – Bratislava / Trnava / externý sklad. Prepínač skladu na stránke Sklad zobrazí zásoby a hodnotu po jednotlivých skladoch, s rozpadom kusov (BA · TT · EXT) a modálom na **presun medzi skladmi**.
+- **Manuálne vytvorenie objednávky** – „Nová objednávka" priamo z CRM: výber zákazníka, položiek a variantov, automatický výpočet dopravy/DPH/sumy a živý súhrn.
+- **mPohoda** – stavový pruh vo fakturácii (posledná synchronizácia, počet odoslaných faktúr), tlačidlo „Synchronizovať s mPohoda" a prepínač automatickej synchronizácie v Nastaveniach.
+- **Správa bannerov** – pridanie/úprava/mazanie, zmena poradia (šípky), aktivácia/deaktivácia, živý náhľad a CTR štatistiky pre cca 10 bannerov ročne.
 - **Náhľad faktúry** – slovenská faktúra s hlavičkou Fightshop (Ivánska cesta 26, Bratislava), DPH 20 %, variabilný symbol, IBAN, QR placeholder.
 
 ---
