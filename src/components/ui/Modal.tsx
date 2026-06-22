@@ -47,7 +47,7 @@ export function Modal({
       <div className="fixed inset-0 bg-ink-950/60 backdrop-blur-sm animate-fade-in" onClick={onClose} />
       <div
         className={cn(
-          'relative w-full bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-800 rounded-2xl shadow-card animate-scale-in',
+          'relative w-full bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-800 rounded-fs-lg shadow-fs-lg animate-scale-in',
           sizes[size],
         )}
       >

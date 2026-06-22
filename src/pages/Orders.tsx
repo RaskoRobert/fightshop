@@ -75,7 +75,7 @@ export function Orders() {
     <div className="space-y-5 max-w-[1700px]">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Objednávky</h1>
+          <h1 className="text-2xl font-bold text-ink-900 dark:text-white uppercase tracking-tight">Objednávky</h1>
           <p className="text-sm text-ink-500 dark:text-ink-300">Spravujte všetky objednávky a ich stavy.</p>
         </div>
         <div className="flex gap-2">
@@ -139,7 +139,7 @@ export function Orders() {
               {filtered.map((o) => (
                 <tr key={o.id} className="border-b border-ink-100 dark:border-ink-800/50 table-row-hover">
                   <td className="py-3 px-4">
-                    <Link to={`/objednavky/${o.id}`} className="font-semibold text-ink-900 dark:text-white hover:text-brand-500">{o.number}</Link>
+                    <Link to={`/objednavky/${o.id}`} className="font-semibold text-ink-900 dark:text-white hover:text-navy-600 dark:hover:text-navy-300">{o.number}</Link>
                   </td>
                   <td className="py-3 px-2 text-ink-500 dark:text-ink-300 text-xs hidden md:table-cell">{formatDate(o.date)}</td>
                   <td className="py-3 px-2">
@@ -154,12 +154,12 @@ export function Orders() {
                   <td className="py-3 px-2">
                     <Badge tone={statusTones[o.status] || 'default'}>{o.status}</Badge>
                   </td>
-                  <td className="py-3 px-2 text-right font-semibold text-ink-900 dark:text-white">{formatEUR(o.total)}</td>
+                  <td className="py-3 px-2 text-right font-semibold text-ink-900 dark:text-white tabular-nums">{formatEUR(o.total)}</td>
                   <td className="py-3 px-4 text-right">
-                    <Link to={`/objednavky/${o.id}`} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300 inline-block" title="Zobraziť">
+                    <Link to={`/objednavky/${o.id}`} className="p-1.5 rounded-fs-sm hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300 inline-block" title="Zobraziť">
                       <Eye className="h-4 w-4" />
                     </Link>
-                    <button onClick={() => push(`Štítok DPD pre ${o.number} – demo`)} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Štítok DPD">
+                    <button onClick={() => push(`Štítok DPD pre ${o.number} – demo`)} className="p-1.5 rounded-fs-sm hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Štítok DPD">
                       <Printer className="h-4 w-4" />
                     </button>
                   </td>
@@ -175,10 +175,25 @@ export function Orders() {
   );
 }
 
+type PriceMode = 'original' | 'custom' | 'discount';
+
 interface LineItem {
   productId: string;
   variant: string;
   qty: number;
+  /** Spôsob ceny: pôvodná / vlastná (€) / zľava (%). */
+  priceMode: PriceMode;
+  /** Hodnota pre vlastnú cenu (€/ks) alebo zľavu (%). */
+  priceValue: number;
+}
+
+const NEW_ITEM: LineItem = { productId: '', variant: '', qty: 1, priceMode: 'original', priceValue: 0 };
+
+/** Výsledná jednotková cena po prípadnej vlastnej cene alebo zľave. */
+function effectiveUnitPrice(base: number, mode: PriceMode, value: number) {
+  if (mode === 'custom') return value > 0 ? value : base;
+  if (mode === 'discount') return Math.max(0, base * (1 - (value || 0) / 100));
+  return base;
 }
 
 function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
@@ -192,7 +207,7 @@ function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
   const [manualName, setManualName] = useState('');
   const [manualEmail, setManualEmail] = useState('');
   const [manualPhone, setManualPhone] = useState('');
-  const [items, setItems] = useState<LineItem[]>([{ productId: '', variant: '', qty: 1 }]);
+  const [items, setItems] = useState<LineItem[]>([{ ...NEW_ITEM }]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Kartou');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('DPD kuriér');
   const [address, setAddress] = useState('');
@@ -205,7 +220,7 @@ function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
     setManualName('');
     setManualEmail('');
     setManualPhone('');
-    setItems([{ productId: '', variant: '', qty: 1 }]);
+    setItems([{ ...NEW_ITEM }]);
     setPaymentMethod('Kartou');
     setShippingMethod('DPD kuriér');
     setAddress('');
@@ -220,14 +235,15 @@ function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
 
   const setItem = (idx: number, patch: Partial<LineItem>) =>
     setItems((arr) => arr.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
-  const addItem = () => setItems((arr) => [...arr, { productId: '', variant: '', qty: 1 }]);
+  const addItem = () => setItems((arr) => [...arr, { ...NEW_ITEM }]);
   const removeItem = (idx: number) => setItems((arr) => (arr.length === 1 ? arr : arr.filter((_, i) => i !== idx)));
 
   const validItems = items.filter((it) => it.productId);
   const subtotal = validItems.reduce((s, it) => {
     const p = PRODUCTS.find((x) => x.id === it.productId);
     if (!p) return s;
-    return s + (p.salePrice ?? p.price) * it.qty;
+    const base = p.salePrice ?? p.price;
+    return s + effectiveUnitPrice(base, it.priceMode, it.priceValue) * it.qty;
   }, 0);
   const shipping = shippingCost(shippingMethod, subtotal);
   const total = subtotal + shipping;
@@ -249,7 +265,7 @@ function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
         name: p.name,
         variant: it.variant || undefined,
         qty: it.qty,
-        price: p.salePrice ?? p.price,
+        price: effectiveUnitPrice(p.salePrice ?? p.price, it.priceMode, it.priceValue),
         imageColor: p.imageColor,
         imageEmoji: p.imageEmoji,
       };
@@ -345,38 +361,79 @@ function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
           <div className="space-y-2">
             {items.map((it, idx) => {
               const p = PRODUCTS.find((x) => x.id === it.productId);
-              const lineTotal = p ? (p.salePrice ?? p.price) * it.qty : 0;
+              const base = p ? (p.salePrice ?? p.price) : 0;
+              const unit = p ? effectiveUnitPrice(base, it.priceMode, it.priceValue) : 0;
+              const adjusted = p && it.priceMode !== 'original' && unit !== base;
+              const lineTotal = unit * it.qty;
               return (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-12 sm:col-span-6">
-                    {idx === 0 && <label className="label">Produkt</label>}
-                    <select className="input" value={it.productId} onChange={(e) => setItem(idx, { productId: e.target.value, variant: '' })}>
-                      <option value="">Vyberte produkt...</option>
-                      {PRODUCTS.map((prod) => <option key={prod.id} value={prod.id}>{prod.name}</option>)}
-                    </select>
+                <div key={idx} className="rounded-fs border border-ink-200 dark:border-ink-700 p-2.5 space-y-2">
+                  <div className="grid grid-cols-12 gap-2 items-end">
+                    <div className="col-span-12 sm:col-span-6">
+                      {idx === 0 && <label className="label">Produkt</label>}
+                      <select className="input" value={it.productId} onChange={(e) => setItem(idx, { productId: e.target.value, variant: '' })}>
+                        <option value="">Vyberte produkt...</option>
+                        {PRODUCTS.map((prod) => <option key={prod.id} value={prod.id}>{prod.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="col-span-5 sm:col-span-3">
+                      {idx === 0 && <label className="label">Variant</label>}
+                      <select className="input" value={it.variant} onChange={(e) => setItem(idx, { variant: e.target.value })} disabled={!p || p.variants.length === 0}>
+                        <option value="">{p && p.variants.length > 0 ? '—' : 'bez variantu'}</option>
+                        {p?.variants.map((v) => {
+                          const lbl = v.size || v.color || v.sku;
+                          return <option key={v.id} value={lbl}>{lbl}</option>;
+                        })}
+                      </select>
+                    </div>
+                    <div className="col-span-4 sm:col-span-2">
+                      {idx === 0 && <label className="label">Počet</label>}
+                      <input className="input" type="number" min={1} value={it.qty} onChange={(e) => setItem(idx, { qty: Math.max(1, parseInt(e.target.value, 10) || 1) })} />
+                    </div>
+                    <div className="col-span-3 sm:col-span-1 flex items-center">
+                      <button onClick={() => removeItem(idx)} className="p-2 rounded-fs-sm hover:bg-red-500/10 text-red-500 disabled:opacity-30" disabled={items.length === 1} title="Odstrániť">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="col-span-5 sm:col-span-3">
-                    {idx === 0 && <label className="label">Variant</label>}
-                    <select className="input" value={it.variant} onChange={(e) => setItem(idx, { variant: e.target.value })} disabled={!p || p.variants.length === 0}>
-                      <option value="">{p && p.variants.length > 0 ? '—' : 'bez variantu'}</option>
-                      {p?.variants.map((v) => {
-                        const lbl = v.size || v.color || v.sku;
-                        return <option key={v.id} value={lbl}>{lbl}</option>;
-                      })}
-                    </select>
-                  </div>
-                  <div className="col-span-4 sm:col-span-2">
-                    {idx === 0 && <label className="label">Počet</label>}
-                    <input className="input" type="number" min={1} value={it.qty} onChange={(e) => setItem(idx, { qty: Math.max(1, parseInt(e.target.value, 10) || 1) })} />
-                  </div>
-                  <div className="col-span-3 sm:col-span-1 flex items-center gap-1">
-                    <button onClick={() => removeItem(idx)} className="p-2 rounded-md hover:bg-red-500/10 text-red-500 disabled:opacity-30" disabled={items.length === 1} title="Odstrániť">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
+
+                  {/* Voliteľná úprava ceny */}
                   {p && (
-                    <div className="col-span-12 -mt-1 text-xs text-ink-500 dark:text-ink-300 text-right">
-                      {it.qty} × {formatEUR(p.salePrice ?? p.price)} = <span className="font-medium text-ink-700 dark:text-ink-200">{formatEUR(lineTotal)}</span>
+                    <div className="grid grid-cols-12 gap-2 items-end">
+                      <div className="col-span-6 sm:col-span-4">
+                        <label className="label">Cena</label>
+                        <select
+                          className="input"
+                          value={it.priceMode}
+                          onChange={(e) => setItem(idx, { priceMode: e.target.value as PriceMode, priceValue: 0 })}
+                        >
+                          <option value="original">Pôvodná cena</option>
+                          <option value="custom">Vlastná cena (€/ks)</option>
+                          <option value="discount">Zľava (%)</option>
+                        </select>
+                      </div>
+                      {it.priceMode !== 'original' && (
+                        <div className="col-span-6 sm:col-span-3">
+                          <label className="label">{it.priceMode === 'custom' ? '€ / ks' : 'Zľava %'}</label>
+                          <input
+                            className="input"
+                            type="number"
+                            min={0}
+                            max={it.priceMode === 'discount' ? 100 : undefined}
+                            step={it.priceMode === 'custom' ? '0.01' : '1'}
+                            value={it.priceValue || ''}
+                            placeholder={it.priceMode === 'custom' ? formatEUR(base) : '0'}
+                            onChange={(e) => setItem(idx, { priceValue: Math.max(0, parseFloat(e.target.value) || 0) })}
+                          />
+                        </div>
+                      )}
+                      <div className="col-span-12 sm:col-span-5 text-xs text-ink-500 dark:text-ink-300 text-right">
+                        {it.qty} ×{' '}
+                        {adjusted && <span className="line-through text-ink-400 mr-1">{formatEUR(base)}</span>}
+                        <span className={adjusted ? 'text-navy-600 dark:text-navy-300 font-medium' : ''}>{formatEUR(unit)}</span>
+                        {it.priceMode === 'discount' && it.priceValue > 0 && <span className="text-emerald-500"> (−{it.priceValue}%)</span>}
+                        {' = '}
+                        <span className="font-medium text-ink-700 dark:text-ink-200">{formatEUR(lineTotal)}</span>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -406,7 +463,7 @@ function NewOrderModal({ open, onClose, onCreate, nextNumber }: {
         </div>
 
         {/* Summary */}
-        <div className="rounded-lg bg-ink-50 dark:bg-ink-800/50 p-4 space-y-1.5">
+        <div className="rounded-fs bg-ink-50 dark:bg-ink-800/50 p-4 space-y-1.5">
           <div className="flex justify-between text-sm">
             <span className="text-ink-500 dark:text-ink-300">Medzisúčet</span>
             <span className="text-ink-900 dark:text-white">{formatEUR(subtotal)}</span>

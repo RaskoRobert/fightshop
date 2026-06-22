@@ -12,10 +12,10 @@ export function ProductImage({
   className?: string;
 }) {
   const sizes = {
-    sm: 'h-9 w-9 text-base rounded-md',
-    md: 'h-12 w-12 text-xl rounded-lg',
-    lg: 'h-20 w-20 text-3xl rounded-xl',
-    xl: 'h-32 w-32 text-5xl rounded-2xl',
+    sm: 'h-9 w-9 text-base rounded-fs-sm',
+    md: 'h-12 w-12 text-xl rounded-fs',
+    lg: 'h-20 w-20 text-3xl rounded-fs-lg',
+    xl: 'h-32 w-32 text-5xl rounded-fs-lg',
   };
   return (
     <div

@@ -19,6 +19,7 @@ import { Team } from './pages/Team';
 import { Marketing } from './pages/Marketing';
 import { Banners } from './pages/Banners';
 import { Shipping } from './pages/Shipping';
+import { Activity } from './pages/Activity';
 import { Settings } from './pages/Settings';
 
 function App() {
@@ -46,6 +47,7 @@ function App() {
                 <Route path="/bannery" element={<Banners />} />
                 <Route path="/doprava" element={<Shipping />} />
                 <Route path="/tim" element={<Team />} />
+                <Route path="/aktivita" element={<Activity />} />
                 <Route path="/nastavenia" element={<Settings />} />
                 <Route path="/profil" element={<Profile />} />
               </Route>

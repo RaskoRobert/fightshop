@@ -1,19 +1,42 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Fightshop CRM — design systém zhodný s frontend eshopom.
+ * Modrá (navy) = identita & navigácia · Červená (brand) = LEN CTA / akcie / urgencia / zľavy.
+ * Jeden font: Montserrat. Svetlé plochy, ostré moderné karty, „sweep" hover na CTA.
+ */
+:root {
+  --fs-blue: 23 58 107;
+  --fs-red: 211 45 42;
+  --fs-ink: 5 16 29;
+  --fs-grey-50: 245 246 248;
+  --fs-grey-200: 227 230 236;
+  --fs-bg: 248 248 248;
+}
 
 @layer base {
   html, body, #root {
     height: 100%;
   }
   body {
-    @apply bg-ink-50 text-ink-900 font-sans antialiased;
+    @apply text-ink-900 font-sans antialiased;
+    background-color: rgb(var(--fs-bg));
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   .dark body {
     @apply bg-ink-950 text-ink-100;
+  }
+  /* Nadpisy — Montserrat, tesný tracking (fs identita). Veľkosti riešia utility. */
+  h1, h2, h3, h4 {
+    @apply font-display font-semibold tracking-tight text-ink-900 dark:text-white;
+  }
+  /* Viditeľný focus stav (prístupnosť) — modrý ring zhodný s frontendom. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-navy-600 ring-offset-2 ring-offset-white dark:ring-offset-ink-950;
   }
   *::-webkit-scrollbar {
     width: 10px;
@@ -23,7 +46,7 @@
     @apply bg-transparent;
   }
   *::-webkit-scrollbar-thumb {
-    @apply bg-ink-300/40 rounded-full;
+    @apply bg-ink-300/50 rounded-full;
   }
   .dark *::-webkit-scrollbar-thumb {
     @apply bg-ink-700/60 rounded-full;
@@ -31,9 +54,10 @@
 }
 
 @layer utilities {
-  .animate-fade-in { animation: fadeIn 180ms ease-out; }
-  .animate-scale-in { animation: scaleIn 180ms ease-out; }
+  .animate-fade-in { animation: fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .animate-scale-in { animation: scaleIn 200ms cubic-bezier(0.16, 1, 0.3, 1); }
   .animate-slide-in { animation: slideIn 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .animate-fade-up { animation: fadeUp 400ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
 
 @keyframes fadeIn {
@@ -48,42 +72,137 @@
   from { opacity: 0; transform: translateX(20px); }
   to { opacity: 1; transform: translateX(0); }
 }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 @layer components {
   .card {
-    @apply bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-800 rounded-xl shadow-soft;
+    @apply bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-800 rounded-fs-lg shadow-fs-sm;
   }
+
+  /* ── Tlačidlá ─────────────────────────────────────────────────────────────
+   * Ostrý fs systém: bold UPPERCASE, tesný tracking, motion easing.
+   * primary = ink výplň + ČERVENÝ „sweep" zľava→doprava na hover (signature CTA).
+   * secondary = biele s borderom, hover → modrý okraj/text (admin idióm).
+   * danger = plná červená (deštruktívne). ghost = jemný hover.
+   */
   .btn {
-    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-ink-950 focus:ring-brand-500/50 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply relative overflow-hidden isolate inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold uppercase tracking-[0.03em] transition-colors duration-200 ease-fs focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none;
   }
   .btn-primary {
-    @apply btn bg-brand-600 hover:bg-brand-700 text-white shadow-sm;
+    @apply btn bg-ink-950 text-white;
   }
   .btn-secondary {
-    @apply btn bg-white dark:bg-ink-800 hover:bg-ink-100 dark:hover:bg-ink-700 text-ink-800 dark:text-ink-100 border border-ink-200 dark:border-ink-700;
+    @apply btn bg-white dark:bg-ink-800 text-ink-800 dark:text-ink-100 border border-ink-300 dark:border-ink-700 hover:text-white hover:border-ink-950;
   }
   .btn-ghost {
-    @apply btn hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-700 dark:text-ink-200;
+    @apply btn border border-transparent text-ink-700 dark:text-ink-200 hover:text-white;
   }
   .btn-danger {
-    @apply btn bg-red-600 hover:bg-red-700 text-white;
+    @apply btn bg-brand-600 text-white;
   }
+
+  /* Jednotný hover — výplň sa zasunie SPRAVA cez pozadie (ako „účet" ikona na FE).
+     primary = ink box → červená výplň · danger = červený box → ink výplň · ostatné = ink. */
+  .btn-primary::before,
+  .btn-secondary::before,
+  .btn-ghost::before,
+  .btn-danger::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(var(--fs-ink));
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-primary::before {
+    background: rgb(var(--fs-red));
+  }
+  .btn-primary:hover::before, .btn-primary:focus-visible::before,
+  .btn-secondary:hover::before, .btn-secondary:focus-visible::before,
+  .btn-ghost:hover::before, .btn-ghost:focus-visible::before,
+  .btn-danger:hover::before, .btn-danger:focus-visible::before {
+    transform: scaleX(1);
+  }
+
   .input {
-    @apply w-full px-3 py-2 rounded-lg bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-700 text-ink-900 dark:text-ink-100 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 text-sm;
+    @apply w-full px-3 py-2 bg-white dark:bg-ink-900 border border-ink-200 dark:border-ink-700 text-ink-900 dark:text-ink-100 placeholder:text-ink-400 focus:outline-none focus:border-navy-500 focus:ring-2 focus:ring-navy-600/25 text-sm transition-colors;
   }
   .label {
-    @apply block text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-300 mb-1.5;
+    @apply block text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-300 mb-1.5;
   }
   .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold;
   }
   .table-row-hover {
     @apply hover:bg-ink-50 dark:hover:bg-ink-900/40 transition-colors;
   }
-  .nav-link {
-    @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink-300 hover:text-white hover:bg-ink-800/60 transition-colors;
+
+  /* ── Sidebar navigácia — rovnaký „sweep sprava" hover ────────────────────── */
+  .nav-link, .nav-sublink {
+    @apply relative overflow-hidden isolate flex items-center font-medium transition-colors hover:text-white dark:hover:text-white;
   }
-  .nav-link-active {
-    @apply bg-brand-600/15 text-brand-400 hover:bg-brand-600/20 hover:text-brand-300;
+  .nav-link {
+    @apply gap-3 px-3 py-2 text-sm text-ink-600 dark:text-ink-300;
+  }
+  .nav-sublink {
+    @apply gap-2 px-2 py-1.5 text-xs text-ink-500 dark:text-ink-400;
+  }
+  .nav-link::before, .nav-sublink::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(var(--fs-ink));
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav-link:hover::before, .nav-link:focus-visible::before,
+  .nav-sublink:hover::before, .nav-sublink:focus-visible::before {
+    transform: scaleX(1);
+  }
+  .nav-link-active, .nav-sublink-active {
+    @apply text-white hover:text-white dark:text-white;
+  }
+  .nav-link-active::before, .nav-sublink-active::before {
+    background: rgb(var(--fs-blue));
+    transform: scaleX(1);
+  }
+
+  /* ── „Sweep" utilita pre boxy/CTA mimo .btn (zasunutie sprava) ───────────── */
+  .fs-sweep {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .fs-sweep::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(var(--fs-ink));
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .fs-sweep:hover::before,
+  .fs-sweep:focus-visible::before,
+  .group:hover .fs-sweep::before {
+    transform: scaleX(1);
+  }
+  .fs-sweep--red::before {
+    background: rgb(var(--fs-red));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
   }
 }

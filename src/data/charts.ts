@@ -14,11 +14,11 @@ export const MONTHLY_REVENUE = [
 ];
 
 export const ORDER_STATUS_DIST = [
-  { name: 'Nová', value: 12, color: '#3b82f6' },
+  { name: 'Nová', value: 12, color: '#173A6B' },
   { name: 'Spracováva sa', value: 28, color: '#f59e0b' },
   { name: 'Odoslaná', value: 64, color: '#8b5cf6' },
-  { name: 'Doručená', value: 118, color: '#10b981' },
-  { name: 'Stornovaná', value: 8, color: '#ef4444' },
+  { name: 'Doručená', value: 118, color: '#1E9E5A' },
+  { name: 'Stornovaná', value: 8, color: '#D32D2A' },
 ];
 
 export const TOP_CATEGORIES = [
@@ -44,14 +44,14 @@ export const TOP_BRANDS = [
 ];
 
 export const SHIPPING_DIST = [
-  { name: 'DPD kuriér', value: 168, color: '#ed1313' },
-  { name: 'Packeta', value: 42, color: '#10b981' },
-  { name: 'Osobný odber', value: 38, color: '#3b82f6' },
+  { name: 'DPD kuriér', value: 168, color: '#D32D2A' },
+  { name: 'Packeta', value: 42, color: '#1E9E5A' },
+  { name: 'Osobný odber', value: 38, color: '#173A6B' },
 ];
 
 export const PAYMENT_DIST = [
-  { name: 'Kartou', value: 162, color: '#ed1313' },
-  { name: 'Prevodom', value: 56, color: '#3b82f6' },
+  { name: 'Kartou', value: 162, color: '#D32D2A' },
+  { name: 'Prevodom', value: 56, color: '#173A6B' },
   { name: 'Dobierka', value: 30, color: '#f59e0b' },
 ];
 

@@ -26,7 +26,7 @@ export function Toggle({
         className={cn(
           sizes.container,
           'relative rounded-full transition-colors',
-          checked ? 'bg-brand-600' : 'bg-ink-300 dark:bg-ink-700',
+          checked ? 'bg-navy-600' : 'bg-ink-300 dark:bg-ink-700',
         )}
       >
         <span

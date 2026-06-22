@@ -28,7 +28,7 @@ export function OrderDetail() {
     return (
       <div className="text-center py-16">
         <p className="text-ink-500">Objednávka neexistuje.</p>
-        <Link to="/objednavky" className="text-brand-500 mt-2 inline-block">Späť na objednávky</Link>
+        <Link to="/objednavky" className="text-navy-600 hover:text-navy-700 dark:text-navy-300 mt-2 inline-block">Späť na objednávky</Link>
       </div>
     );
   }
@@ -39,13 +39,13 @@ export function OrderDetail() {
   return (
     <div className="space-y-5 max-w-[1400px]">
       <div>
-        <button onClick={() => navigate(-1)} className="text-sm text-ink-500 dark:text-ink-300 hover:text-brand-500 inline-flex items-center gap-1 mb-2">
+        <button onClick={() => navigate(-1)} className="text-sm text-ink-500 dark:text-ink-300 hover:text-navy-600 dark:hover:text-navy-300 inline-flex items-center gap-1 mb-2">
           <ChevronLeft className="h-4 w-4" /> Späť na objednávky
         </button>
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl font-bold text-ink-900 dark:text-white">{order.number}</h1>
+              <h1 className="text-2xl font-bold uppercase tracking-tight text-ink-900 dark:text-white">{order.number}</h1>
               <Badge tone={statusTones[currentStatus] || 'default'}>{currentStatus}</Badge>
             </div>
             <p className="text-sm text-ink-500 dark:text-ink-300">Vytvorená {formatDateTime(order.date)}</p>
@@ -60,9 +60,9 @@ export function OrderDetail() {
 
       {/* Timeline */}
       <div className="card p-5">
-        <h3 className="font-semibold text-ink-900 dark:text-white mb-4">Stav objednávky</h3>
+        <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white mb-4">Stav objednávky</h3>
         {isCancelled ? (
-          <div className="bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 rounded-lg p-4 text-sm">
+          <div className="bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400 rounded-fs p-4 text-sm">
             Objednávka bola {currentStatus.toLowerCase()}. {order.note && <span className="font-medium">{order.note}</span>}
           </div>
         ) : (
@@ -74,15 +74,15 @@ export function OrderDetail() {
                 <div key={st} className="flex items-center gap-2 shrink-0">
                   <div className="flex flex-col items-center">
                     <div className={cn('h-9 w-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors',
-                      reached ? 'bg-brand-600 text-white' : 'bg-ink-100 dark:bg-ink-800 text-ink-400',
-                      isCurrent && 'ring-4 ring-brand-600/20',
+                      reached ? 'bg-navy-600 text-white' : 'bg-ink-100 dark:bg-ink-800 text-ink-400',
+                      isCurrent && 'ring-4 ring-navy-600/20',
                     )}>
                       {reached ? <Check className="h-4 w-4" /> : i + 1}
                     </div>
                     <p className={cn('text-xs mt-1.5 font-medium whitespace-nowrap', reached ? 'text-ink-900 dark:text-white' : 'text-ink-400')}>{st}</p>
                   </div>
                   {i < FLOW.length - 1 && (
-                    <div className={cn('h-0.5 w-12 mb-5', i < currentIdx ? 'bg-brand-600' : 'bg-ink-200 dark:bg-ink-700')} />
+                    <div className={cn('h-0.5 w-12 mb-5', i < currentIdx ? 'bg-navy-600' : 'bg-ink-200 dark:bg-ink-700')} />
                   )}
                 </div>
               );
@@ -95,8 +95,8 @@ export function OrderDetail() {
             <button
               key={s}
               onClick={() => { setCurrentStatus(s); push(`Stav zmenený na "${s}"`); }}
-              className={cn('px-2.5 py-1 rounded-md text-xs font-medium',
-                currentStatus === s ? 'bg-brand-600 text-white' : 'bg-ink-100 dark:bg-ink-800 text-ink-700 dark:text-ink-200 hover:bg-ink-200 dark:hover:bg-ink-700',
+              className={cn('px-2.5 py-1 rounded-fs-sm text-xs font-medium',
+                currentStatus === s ? 'bg-navy-600 text-white' : 'bg-ink-100 dark:bg-ink-800 text-ink-700 dark:text-ink-200 hover:bg-ink-200 dark:hover:bg-ink-700',
               )}
             >
               {s}
@@ -108,7 +108,7 @@ export function OrderDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Items */}
         <div className="card p-5 lg:col-span-2">
-          <h3 className="font-semibold text-ink-900 dark:text-white mb-4">Položky objednávky</h3>
+          <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white mb-4">Položky objednávky</h3>
           <div className="space-y-3">
             {order.items.map((it, i) => (
               <div key={i} className="flex items-center gap-3 pb-3 border-b border-ink-100 dark:border-ink-800/50 last:border-0 last:pb-0">
@@ -117,8 +117,8 @@ export function OrderDetail() {
                   <p className="font-medium text-ink-900 dark:text-white">{it.name}</p>
                   {it.variant && <p className="text-xs text-ink-500 dark:text-ink-300">Variant: {it.variant}</p>}
                 </div>
-                <div className="text-sm text-ink-500 dark:text-ink-300">{it.qty} × {formatEUR(it.price)}</div>
-                <div className="font-semibold text-ink-900 dark:text-white w-24 text-right">{formatEUR(it.price * it.qty)}</div>
+                <div className="text-sm text-ink-500 dark:text-ink-300 tabular-nums">{it.qty} × {formatEUR(it.price)}</div>
+                <div className="font-semibold text-ink-900 dark:text-white w-24 text-right tabular-nums">{formatEUR(it.price * it.qty)}</div>
               </div>
             ))}
           </div>
@@ -145,7 +145,7 @@ export function OrderDetail() {
         {/* Customer & shipping */}
         <div className="space-y-5">
           <div className="card p-5">
-            <h3 className="font-semibold text-ink-900 dark:text-white mb-3 flex items-center gap-2">
+            <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white mb-3 flex items-center gap-2">
               <User className="h-4 w-4 text-ink-500" /> Zákazník
             </h3>
             <p className="font-medium text-ink-900 dark:text-white">{order.customerName}</p>
@@ -156,7 +156,7 @@ export function OrderDetail() {
           </div>
 
           <div className="card p-5">
-            <h3 className="font-semibold text-ink-900 dark:text-white mb-3 flex items-center gap-2">
+            <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white mb-3 flex items-center gap-2">
               <Truck className="h-4 w-4 text-ink-500" /> Doprava & platba
             </h3>
             <div className="space-y-2 text-sm">
@@ -168,18 +168,18 @@ export function OrderDetail() {
 
           {invoice && (
             <div className="card p-5">
-              <h3 className="font-semibold text-ink-900 dark:text-white mb-2 flex items-center gap-2">
+              <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white mb-2 flex items-center gap-2">
                 <FileText className="h-4 w-4 text-ink-500" /> Faktúra
               </h3>
               <p className="text-sm text-ink-700 dark:text-ink-200 mb-1">Vygenerovaná automaticky</p>
-              <Link to={`/fakturacia`} className="font-semibold text-brand-500 hover:text-brand-600">{invoice.number}</Link>
+              <Link to={`/fakturacia`} className="font-semibold text-navy-600 hover:text-navy-700 dark:text-navy-300">{invoice.number}</Link>
               <p className="text-xs text-ink-500 dark:text-ink-300 mt-1">Splatnosť: {formatDate(invoice.dueDate)}</p>
             </div>
           )}
 
           {order.note && (
             <div className="card p-5">
-              <h3 className="font-semibold text-ink-900 dark:text-white mb-2">Poznámka</h3>
+              <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white mb-2">Poznámka</h3>
               <p className="text-sm text-ink-700 dark:text-ink-200">{order.note}</p>
             </div>
           )}

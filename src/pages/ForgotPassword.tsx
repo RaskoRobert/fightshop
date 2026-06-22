@@ -56,7 +56,7 @@ export function ForgotPassword() {
               </p>
             </div>
           )}
-          <Link to="/login" className="mt-6 inline-flex items-center gap-2 text-sm text-ink-500 dark:text-ink-300 hover:text-brand-500">
+          <Link to="/login" className="mt-6 inline-flex items-center gap-2 text-sm text-ink-500 dark:text-ink-300 hover:text-navy-700">
             <ArrowLeft className="h-4 w-4" />
             Späť na prihlásenie
           </Link>

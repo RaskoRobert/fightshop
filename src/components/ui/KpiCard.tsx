@@ -21,10 +21,10 @@ export function KpiCard({
   onClick?: () => void;
 }) {
   const tones = {
-    brand: { bg: 'bg-brand-500/10', text: 'text-brand-500', stroke: '#ed1313' },
-    blue: { bg: 'bg-sky-500/10', text: 'text-sky-500', stroke: '#0ea5e9' },
-    emerald: { bg: 'bg-emerald-500/10', text: 'text-emerald-500', stroke: '#10b981' },
-    amber: { bg: 'bg-amber-500/10', text: 'text-amber-500', stroke: '#f59e0b' },
+    brand: { bg: 'bg-brand-600/10', text: 'text-brand-600', stroke: '#D32D2A' },
+    blue: { bg: 'bg-navy-600/10', text: 'text-navy-600', stroke: '#173A6B' },
+    emerald: { bg: 'bg-emerald-500/10', text: 'text-emerald-600', stroke: '#1E9E5A' },
+    amber: { bg: 'bg-amber-500/10', text: 'text-amber-600', stroke: '#F59E0B' },
     violet: { bg: 'bg-violet-500/10', text: 'text-violet-500', stroke: '#8b5cf6' },
   }[tone];
 
@@ -39,7 +39,7 @@ export function KpiCard({
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
       className={cn(
         'card p-4 flex flex-col',
-        onClick && 'cursor-pointer transition-all duration-150 hover:border-brand-400/60 hover:shadow-card hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-brand-500/40',
+        onClick && 'cursor-pointer transition-all duration-200 ease-fs hover:border-navy-400 hover:shadow-fs-card hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy-600',
       )}
     >
       <div className="flex items-center gap-2 mb-2">

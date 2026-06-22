@@ -78,7 +78,7 @@ export function Dashboard() {
     <div className="space-y-6 max-w-[1600px]">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Dashboard</h1>
+          <h1 className="text-2xl font-bold uppercase tracking-tight text-ink-900 dark:text-white">Dashboard</h1>
           <p className="text-sm text-ink-500 dark:text-ink-300">Vitaj späť, Martin. Tu je {kpi.subtitle}.</p>
         </div>
         <div className="flex gap-2">
@@ -96,7 +96,7 @@ export function Dashboard() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <KpiCard label={kpi.revLabel} value={formatEUR(kpi.revenue)} delta={kpi.revDelta} spark={kpi.revSpark} icon={Euro} tone="brand" onClick={() => navigate('/statistiky')} />
+        <KpiCard label="Tržby dnes" value={formatEUR(PERIOD_KPI.today.revenue)} delta={PERIOD_KPI.today.revDelta} spark={PERIOD_KPI.today.revSpark} icon={Euro} tone="blue" onClick={() => navigate('/statistiky')} />
         <KpiCard label="Tržby tento mesiac" value={formatEUR(kpi.monthRevenue)} delta={kpi.monthDelta} spark={[28, 32, 36, 41, 38, 39]} icon={Euro} tone="emerald" onClick={() => navigate('/statistiky')} />
         <KpiCard label={kpi.ordersLabel} value={formatNumber(kpi.orders)} delta={kpi.ordersDelta} spark={kpi.ordersSpark} icon={ShoppingCart} tone="blue" onClick={() => navigate('/objednavky')} />
         <KpiCard label="Priem. hodnota obj." value={formatEUR(kpi.aov)} delta={kpi.aovDelta} spark={kpi.aovSpark} icon={Receipt} tone="violet" onClick={() => navigate('/statistiky')} />
@@ -109,12 +109,12 @@ export function Dashboard() {
         <div className="card p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-semibold text-ink-900 dark:text-white">Vývoj tržieb</h3>
+              <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">Vývoj tržieb</h3>
               <p className="text-xs text-ink-500 dark:text-ink-300">Posledných 12 mesiacov</p>
             </div>
             <div className="flex items-center gap-3 text-xs text-ink-500 dark:text-ink-300">
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-brand-500" /> Tržby</span>
-              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-sky-500" /> Objednávky</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-navy-600" /> Tržby</span>
+              <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-navy-400" /> Objednávky</span>
             </div>
           </div>
           <div className="h-72">
@@ -122,27 +122,27 @@ export function Dashboard() {
               <AreaChart data={MONTHLY_REVENUE} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ed1313" stopOpacity={0.3} />
-                    <stop offset="100%" stopColor="#ed1313" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#173A6B" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#173A6B" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#363841" strokeOpacity={0.15} vertical={false} />
                 <XAxis dataKey="month" stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k €`} />
                 <Tooltip
-                  contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 8, fontSize: 12 }}
+                  contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 0, fontSize: 12 }}
                   labelStyle={{ color: '#fff' }}
                   itemStyle={{ color: '#fff' }}
                   formatter={(value) => [formatEUR(Number(value)), 'Tržby'] as [string, string]}
                 />
-                <Area type="monotone" dataKey="revenue" stroke="#ed1313" strokeWidth={2.5} fill="url(#rev)" />
+                <Area type="monotone" dataKey="revenue" stroke="#173A6B" strokeWidth={2.5} fill="url(#rev)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="card p-5">
-          <h3 className="font-semibold text-ink-900 dark:text-white mb-1">Objednávky podľa stavu</h3>
+          <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white mb-1">Objednávky podľa stavu</h3>
           <p className="text-xs text-ink-500 dark:text-ink-300 mb-4">Posledných 30 dní</p>
           <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
@@ -150,7 +150,7 @@ export function Dashboard() {
                 <Pie data={ORDER_STATUS_DIST} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80} paddingAngle={2}>
                   {ORDER_STATUS_DIST.map((d) => <Cell key={d.name} fill={d.color} />)}
                 </Pie>
-                <Tooltip contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 8, fontSize: 12 }} itemStyle={{ color: '#fff' }} />
+                <Tooltip contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 0, fontSize: 12 }} itemStyle={{ color: '#fff' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -171,8 +171,8 @@ export function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="card p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-ink-900 dark:text-white">Najpredávanejšie kategórie</h3>
-            <Link to="/statistiky" className="text-xs text-brand-500 hover:text-brand-600 font-medium inline-flex items-center gap-1">
+            <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">Najpredávanejšie kategórie</h3>
+            <Link to="/statistiky" className="text-xs text-navy-600 hover:text-navy-700 dark:text-navy-300 dark:hover:text-navy-200 font-medium inline-flex items-center gap-1">
               Detail <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -182,8 +182,8 @@ export function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#363841" strokeOpacity={0.15} horizontal={false} />
                 <XAxis type="number" stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis type="category" dataKey="name" stroke="#9ea1ab" fontSize={11} tickLine={false} axisLine={false} width={140} />
-                <Tooltip contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 8, fontSize: 12 }} itemStyle={{ color: '#fff' }} cursor={{ fill: '#ed131310' }} />
-                <Bar dataKey="sales" fill="#ed1313" radius={[0, 6, 6, 0]} />
+                <Tooltip contentStyle={{ background: 'rgba(22,24,29,0.95)', border: '1px solid #363841', borderRadius: 0, fontSize: 12 }} itemStyle={{ color: '#fff' }} cursor={{ fill: '#173A6B10' }} />
+                <Bar dataKey="sales" fill="#173A6B" radius={[0, 0, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -193,9 +193,9 @@ export function Dashboard() {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-500" />
-              <h3 className="font-semibold text-ink-900 dark:text-white">Upozornenia skladu</h3>
+              <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">Upozornenia skladu</h3>
             </div>
-            <Link to="/sklad" className="text-xs text-brand-500 font-medium">Sklad</Link>
+            <Link to="/sklad" className="text-xs text-navy-600 hover:text-navy-700 dark:text-navy-300 dark:hover:text-navy-200 font-medium">Sklad</Link>
           </div>
           <div className="space-y-2.5">
             {lowStock.map((p) => {
@@ -218,8 +218,8 @@ export function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="card p-5 lg:col-span-2">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-ink-900 dark:text-white">Najnovšie objednávky</h3>
-            <Link to="/objednavky" className="text-xs text-brand-500 hover:text-brand-600 font-medium inline-flex items-center gap-1">
+            <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">Najnovšie objednávky</h3>
+            <Link to="/objednavky" className="text-xs text-navy-600 hover:text-navy-700 dark:text-navy-300 dark:hover:text-navy-200 font-medium inline-flex items-center gap-1">
               Všetky <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -238,14 +238,14 @@ export function Dashboard() {
                 {latestOrders.map((o) => (
                   <tr key={o.id} className="border-b border-ink-100 dark:border-ink-800/50 table-row-hover">
                     <td className="py-2.5 px-5 font-medium text-ink-900 dark:text-white">
-                      <Link to={`/objednavky/${o.id}`} className="hover:text-brand-500">{o.number}</Link>
+                      <Link to={`/objednavky/${o.id}`} className="hover:text-navy-600 dark:hover:text-navy-300">{o.number}</Link>
                     </td>
                     <td className="py-2.5 px-2 text-ink-700 dark:text-ink-200">{o.customerName}</td>
                     <td className="py-2.5 px-2 text-ink-500 dark:text-ink-300 hidden md:table-cell">{formatDate(o.date)}</td>
                     <td className="py-2.5 px-2">
                       <Badge tone={orderStatusTone[o.status] || 'default'}>{o.status}</Badge>
                     </td>
-                    <td className="py-2.5 px-5 text-right font-semibold text-ink-900 dark:text-white">{formatEUR(o.total)}</td>
+                    <td className="py-2.5 px-5 text-right font-semibold tabular-nums text-ink-900 dark:text-white">{formatEUR(o.total)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -255,10 +255,10 @@ export function Dashboard() {
 
         <div className="card p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-ink-900 dark:text-white">
+            <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">
               <Package className="h-4 w-4 inline mr-1 -mt-0.5" /> Top produkty
             </h3>
-            <Link to="/statistiky" className="text-xs text-brand-500 font-medium">Detail</Link>
+            <Link to="/statistiky" className="text-xs text-navy-600 hover:text-navy-700 dark:text-navy-300 dark:hover:text-navy-200 font-medium">Detail</Link>
           </div>
           <div className="space-y-3">
             {topProducts.map((p, i) => (

@@ -59,20 +59,20 @@ export function Profile() {
   return (
     <div className="max-w-4xl">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Môj profil</h1>
+        <h1 className="text-2xl font-bold uppercase tracking-tight text-ink-900 dark:text-white">Môj profil</h1>
         <p className="text-sm text-ink-500 dark:text-ink-300">Spravujte svoje osobné údaje a prihlasovacie heslo.</p>
       </div>
 
       <div className="flex border-b border-ink-200 dark:border-ink-800 mb-6">
         <button
           onClick={() => setTab('profil')}
-          className={cn('px-4 py-2 -mb-px text-sm font-medium border-b-2', tab === 'profil' ? 'border-brand-500 text-brand-500' : 'border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white')}
+          className={cn('px-4 py-2 -mb-px text-sm font-medium border-b-2', tab === 'profil' ? 'border-navy-600 text-navy-600 dark:text-navy-400' : 'border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white')}
         >
           <User className="h-4 w-4 inline mr-1" /> Osobné údaje
         </button>
         <button
           onClick={() => setTab('heslo')}
-          className={cn('px-4 py-2 -mb-px text-sm font-medium border-b-2', tab === 'heslo' ? 'border-brand-500 text-brand-500' : 'border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white')}
+          className={cn('px-4 py-2 -mb-px text-sm font-medium border-b-2', tab === 'heslo' ? 'border-navy-600 text-navy-600 dark:text-navy-400' : 'border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white')}
         >
           <Key className="h-4 w-4 inline mr-1" /> Zmena hesla
         </button>
@@ -81,7 +81,7 @@ export function Profile() {
       {tab === 'profil' && (
         <form onSubmit={onSaveProfile} className="card p-6 space-y-5">
           <div className="flex items-center gap-4">
-            <div className={cn('h-20 w-20 rounded-full flex items-center justify-center text-white text-2xl font-bold', user?.avatarColor || 'bg-brand-600')}>
+            <div className={cn('h-20 w-20 rounded-full flex items-center justify-center text-white text-2xl font-bold', user?.avatarColor || 'bg-navy-600')}>
               {user?.initials || 'F'}
             </div>
             <div>

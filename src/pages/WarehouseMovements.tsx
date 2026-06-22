@@ -7,7 +7,7 @@ import { formatDateTime, cn } from '../lib/utils';
 import { useToast } from '../context/ToastContext';
 
 function movementTone(type: StockMovement['type']) {
-  return type === 'Príjem' ? 'success' : type === 'Výdaj' ? 'info' : type === 'Vrátenie' ? 'purple' : type === 'Presun' ? 'brand' : 'warning';
+  return type === 'Príjem' ? 'success' : type === 'Výdaj' ? 'info' : type === 'Vrátenie' ? 'purple' : type === 'Presun' ? 'navy' : 'warning';
 }
 
 export function WarehouseMovements() {
@@ -23,12 +23,12 @@ export function WarehouseMovements() {
   return (
     <div className="space-y-5 max-w-[1400px]">
       <div>
-        <Link to="/sklad" className="text-sm text-ink-500 dark:text-ink-300 hover:text-brand-500 inline-flex items-center gap-1 mb-2">
+        <Link to="/sklad" className="text-sm text-ink-500 dark:text-ink-300 hover:text-navy-600 dark:hover:text-navy-300 inline-flex items-center gap-1 mb-2">
           <ChevronLeft className="h-4 w-4" /> Späť na sklad
         </Link>
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Skladové pohyby a inventúra</h1>
+            <h1 className="text-2xl font-bold uppercase tracking-tight text-ink-900 dark:text-white">Skladové pohyby a inventúra</h1>
             <p className="text-sm text-ink-500 dark:text-ink-300">Príjmy, výdaje, korekcie a vrátenia v celom sklade.</p>
           </div>
           <button onClick={() => push('Export pohybov pripravený – demo')} className="btn-secondary text-sm">
@@ -39,7 +39,7 @@ export function WarehouseMovements() {
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="card p-4 flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-fs bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
             <ArrowDownToLine className="h-5 w-5" />
           </div>
           <div>
@@ -48,7 +48,7 @@ export function WarehouseMovements() {
           </div>
         </div>
         <div className="card p-4 flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-fs bg-navy-500/15 text-navy-600 dark:text-navy-300 flex items-center justify-center">
             <ArrowUpFromLine className="h-5 w-5" />
           </div>
           <div>
@@ -57,7 +57,7 @@ export function WarehouseMovements() {
           </div>
         </div>
         <div className="card p-4 flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-brand-500/15 text-brand-500 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-fs bg-navy-500/15 text-navy-600 dark:text-navy-300 flex items-center justify-center">
             <ArrowLeftRight className="h-5 w-5" />
           </div>
           <div>
@@ -66,7 +66,7 @@ export function WarehouseMovements() {
           </div>
         </div>
         <div className="card p-4 flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-fs bg-amber-500/15 text-amber-500 flex items-center justify-center">
             <ClipboardEdit className="h-5 w-5" />
           </div>
           <div>
@@ -75,7 +75,7 @@ export function WarehouseMovements() {
           </div>
         </div>
         <div className="card p-4 flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-violet-500/15 text-violet-500 flex items-center justify-center">
+          <div className="h-10 w-10 rounded-fs bg-violet-500/15 text-violet-500 flex items-center justify-center">
             <RotateCcw className="h-5 w-5" />
           </div>
           <div>
@@ -112,10 +112,10 @@ export function WarehouseMovements() {
                   </td>
                   <td className="py-3 px-2 text-ink-700 dark:text-ink-200 text-xs hidden md:table-cell whitespace-nowrap">
                     {m.type === 'Presun' && m.warehouseTo ? (
-                      <span className="inline-flex items-center gap-1">{m.warehouse} <ArrowLeftRight className="h-3 w-3 text-brand-500" /> {m.warehouseTo}</span>
+                      <span className="inline-flex items-center gap-1">{m.warehouse} <ArrowLeftRight className="h-3 w-3 text-navy-600 dark:text-navy-300" /> {m.warehouseTo}</span>
                     ) : (m.warehouse || '—')}
                   </td>
-                  <td className={cn('py-3 px-2 text-right font-semibold', m.type === 'Presun' ? 'text-brand-500' : m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
+                  <td className={cn('py-3 px-2 text-right font-semibold tabular-nums', m.type === 'Presun' ? 'text-navy-600 dark:text-navy-300' : m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
                     {m.type === 'Presun' ? `${m.qty} ks` : `${m.qty >= 0 ? '+' : ''}${m.qty}`}
                   </td>
                   <td className="py-3 px-2 text-ink-700 dark:text-ink-200">{m.user}</td>

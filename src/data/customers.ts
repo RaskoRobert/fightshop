@@ -1,6 +1,6 @@
 import type { Customer } from '../types';
 
-const COLORS = ['#ed1313', '#0a3d8f', '#0a8f4a', '#8f4a0a', '#5a0a8f', '#8f5a0a', '#0a8f8f', '#8f0a5a'];
+const COLORS = ['#D32D2A', '#173A6B', '#0a8f4a', '#8f4a0a', '#5a0a8f', '#8f5a0a', '#0a8f8f', '#8f0a5a'];
 
 const SEEDS: Omit<Customer, 'id' | 'avatarColor'>[] = [
   { name: 'Lukáš Polák', email: 'lukas.polak@gmail.com', phone: '+421 905 234 567', city: 'Bratislava', address: 'Štúrova 12, 811 02 Bratislava', ordersCount: 14, ltv: 1240, avgOrder: 88.57, lastOrder: '2026-05-22', segment: 'VIP', registeredAt: '2024-03-12', tags: ['MMA', 'Stáli zákazníci'], note: 'Preferuje DPD kuriéra. Vždy kupuje rukavice Fairtex.' },

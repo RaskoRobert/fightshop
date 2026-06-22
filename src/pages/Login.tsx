@@ -23,7 +23,7 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-ink-950">
+    <div className="min-h-screen flex bg-white dark:bg-ink-950">
       {/* Left: form */}
       <div className="flex-1 flex items-center justify-center p-6 bg-white dark:bg-ink-950">
         <div className="w-full max-w-md">
@@ -76,11 +76,11 @@ export function Login() {
                   type="checkbox"
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
-                  className="h-4 w-4 rounded border-ink-300 dark:border-ink-700 text-brand-600 focus:ring-brand-500/30"
+                  className="h-4 w-4 rounded-fs-sm border-ink-300 dark:border-ink-700 text-navy-600 focus:ring-navy-600/30"
                 />
                 <span className="text-ink-700 dark:text-ink-200">Zapamätať si ma</span>
               </label>
-              <Link to="/zabudnute-heslo" className="text-brand-500 hover:text-brand-600 font-medium">
+              <Link to="/zabudnute-heslo" className="text-navy-600 hover:text-navy-700 font-semibold">
                 Zabudnuté heslo?
               </Link>
             </div>
@@ -90,52 +90,52 @@ export function Login() {
             </button>
           </form>
 
-          <div className="mt-6 p-4 rounded-lg bg-ink-100 dark:bg-ink-900 border border-ink-200 dark:border-ink-800">
+          <div className="mt-6 p-4 rounded-fs bg-ink-50 dark:bg-ink-900 border border-ink-200 dark:border-ink-800">
             <p className="text-xs font-semibold text-ink-700 dark:text-ink-200 mb-1">Demo prihlasovanie</p>
             <p className="text-xs text-ink-500 dark:text-ink-400">
-              E-mail: <code className="text-brand-500">admin@fightshop.sk</code>
+              E-mail: <code className="text-navy-700 dark:text-navy-300 font-semibold">admin@fightshop.sk</code>
             </p>
             <p className="text-xs text-ink-500 dark:text-ink-400">
-              Heslo: <code className="text-brand-500">demo123</code>
+              Heslo: <code className="text-navy-700 dark:text-navy-300 font-semibold">demo123</code>
             </p>
           </div>
         </div>
       </div>
 
       {/* Right: brand */}
-      <div className="hidden lg:flex flex-1 relative overflow-hidden bg-gradient-to-br from-ink-950 via-ink-900 to-brand-950 items-center justify-center p-12">
-        <div className="absolute inset-0 opacity-30" style={{
-          backgroundImage: 'radial-gradient(circle at 30% 20%, rgba(237, 19, 19, 0.4), transparent 50%), radial-gradient(circle at 70% 80%, rgba(237, 19, 19, 0.3), transparent 50%)',
+      <div className="hidden lg:flex flex-1 relative overflow-hidden bg-gradient-to-br from-navy-700 via-navy-600 to-navy-900 items-center justify-center p-12">
+        <div className="absolute inset-0 opacity-40" style={{
+          backgroundImage: 'radial-gradient(circle at 28% 18%, rgba(211, 45, 42, 0.45), transparent 52%), radial-gradient(circle at 78% 82%, rgba(23, 58, 107, 0.6), transparent 55%)',
         }} />
-        <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: 'linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.1) 49%, rgba(255,255,255,0.1) 51%, transparent 52%)',
-          backgroundSize: '20px 20px',
+        <div className="absolute inset-0 opacity-[0.08]" style={{
+          backgroundImage: 'linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.18) 49%, rgba(255,255,255,0.18) 51%, transparent 52%)',
+          backgroundSize: '22px 22px',
         }} />
         <div className="relative z-10 text-center max-w-md">
           <div className="text-7xl mb-6">🥊</div>
-          <h2 className="text-4xl font-black text-white mb-3 uppercase tracking-tight">
-            Sila & disciplína
+          <h2 className="font-display text-5xl font-black text-white mb-3 uppercase tracking-tight">
+            Sila &amp; disciplína
           </h2>
-          <p className="text-ink-200 mb-10 text-lg">
+          <p className="text-white/70 mb-10 text-lg">
             Kompletný admin panel pre eshop bojových športov — riadenie skladu, objednávok a tímu na jednom mieste.
           </p>
           <div className="grid grid-cols-3 gap-4">
-            <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <div className="bg-white/10 backdrop-blur border border-white/15 rounded-fs-lg p-4">
               <ShieldCheck className="h-6 w-6 text-brand-400 mx-auto mb-2" />
-              <p className="text-xs text-white font-semibold">Detailné<br />práva tímu</p>
+              <p className="text-xs text-white font-semibold uppercase tracking-wide">Detailné<br />práva tímu</p>
             </div>
-            <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <div className="bg-white/10 backdrop-blur border border-white/15 rounded-fs-lg p-4">
               <Zap className="h-6 w-6 text-brand-400 mx-auto mb-2" />
-              <p className="text-xs text-white font-semibold">Automatická<br />fakturácia</p>
+              <p className="text-xs text-white font-semibold uppercase tracking-wide">Automatická<br />fakturácia</p>
             </div>
-            <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <div className="bg-white/10 backdrop-blur border border-white/15 rounded-fs-lg p-4">
               <BarChart3 className="h-6 w-6 text-brand-400 mx-auto mb-2" />
-              <p className="text-xs text-white font-semibold">Real-time<br />štatistiky</p>
+              <p className="text-xs text-white font-semibold uppercase tracking-wide">Real-time<br />štatistiky</p>
             </div>
           </div>
         </div>
         <div className="absolute bottom-6 left-0 right-0 text-center">
-          <p className="text-xs text-ink-400">© 2026 Fightshop.sk · Ivánska cesta 26, Bratislava</p>
+          <p className="text-xs text-white/50">© 2026 Fightshop.sk · Ivánska cesta 26, Bratislava</p>
         </div>
       </div>
     </div>

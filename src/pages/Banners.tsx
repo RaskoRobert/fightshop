@@ -13,13 +13,13 @@ import { useToast } from '../context/ToastContext';
 const POSITIONS = ['Hero – hlavný slider', 'Sekundárny pruh', 'Bočný banner', 'Pätička'];
 
 const GRADIENTS = [
-  { name: 'Fight red', value: 'linear-gradient(135deg, #ed1313 0%, #7a0a0a 100%)' },
+  { name: 'Fight red', value: 'linear-gradient(135deg, #D32D2A 0%, #7a0a0a 100%)' },
   { name: 'Ink black', value: 'linear-gradient(135deg, #1a1a1a 0%, #3a3a3a 100%)' },
-  { name: 'Blue / teal', value: 'linear-gradient(135deg, #0a3d8f 0%, #0a8f8f 100%)' },
+  { name: 'Blue / teal', value: 'linear-gradient(135deg, #173A6B 0%, #0a8f8f 100%)' },
   { name: 'Emerald', value: 'linear-gradient(135deg, #0a8f4a 0%, #066b37 100%)' },
   { name: 'Purple', value: 'linear-gradient(135deg, #5a0a8f 0%, #2e0647 100%)' },
   { name: 'Amber', value: 'linear-gradient(135deg, #8f4a0a 0%, #5a2e06 100%)' },
-  { name: 'Black → red', value: 'linear-gradient(135deg, #0a0a0a 0%, #ed1313 120%)' },
+  { name: 'Black → red', value: 'linear-gradient(135deg, #0a0a0a 0%, #D32D2A 120%)' },
 ];
 
 const statusTone: Record<BannerStatus, 'success' | 'info' | 'default' | 'warning'> = {
@@ -99,9 +99,9 @@ export function Banners() {
     <div className="space-y-5 max-w-[1700px]">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Bannery hlavnej stránky</h1>
+          <h1 className="text-2xl font-bold uppercase tracking-tight text-ink-900 dark:text-white">Bannery hlavnej stránky</h1>
           <p className="text-sm text-ink-500 dark:text-ink-300">
-            Správa reklamných bannerov na <a href="https://www.fightshop.sk/" target="_blank" rel="noopener noreferrer" className="text-brand-500 hover:underline">fightshop.sk</a> – cca 10 bannerov ročne, spravovaných priamo z administrácie.
+            Správa reklamných bannerov na <a href="https://www.fightshop.sk/" target="_blank" rel="noopener noreferrer" className="text-navy-600 hover:text-navy-700 dark:text-navy-300 hover:underline">fightshop.sk</a> – cca 10 bannerov ročne, spravovaných priamo z administrácie.
           </p>
         </div>
         <button onClick={openNew} className="btn-primary text-sm self-start">
@@ -119,15 +119,15 @@ export function Banners() {
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-2 text-xs text-ink-500 dark:text-ink-300 mb-1">
-            <CalendarRange className="h-4 w-4 text-sky-500" /> Naplánované
+            <CalendarRange className="h-4 w-4 text-navy-600 dark:text-navy-400" /> Naplánované
           </div>
           <p className="text-xl font-bold text-ink-900 dark:text-white">{stats.scheduled}</p>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-2 text-xs text-ink-500 dark:text-ink-300 mb-1">
-            <MousePointerClick className="h-4 w-4 text-brand-500" /> Prekliky spolu
+            <MousePointerClick className="h-4 w-4 text-navy-600 dark:text-navy-400" /> Prekliky spolu
           </div>
-          <p className="text-xl font-bold text-ink-900 dark:text-white">{formatNumber(stats.clicks)}</p>
+          <p className="text-xl font-bold tabular-nums text-ink-900 dark:text-white">{formatNumber(stats.clicks)}</p>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-2 text-xs text-ink-500 dark:text-ink-300 mb-1">
@@ -143,7 +143,7 @@ export function Banners() {
           <div key={b.id} className="card p-3 flex flex-col lg:flex-row gap-4">
             {/* Preview */}
             <div
-              className="relative h-28 lg:h-auto lg:w-72 shrink-0 rounded-lg overflow-hidden flex flex-col justify-center px-4 text-white"
+              className="relative h-28 lg:h-auto lg:w-72 shrink-0 rounded-fs overflow-hidden flex flex-col justify-center px-4 text-white"
               style={{ background: b.background }}
             >
               <span className="absolute top-2 right-3 text-3xl opacity-90">{b.emoji}</span>
@@ -166,27 +166,27 @@ export function Banners() {
                 <CalendarRange className="h-3.5 w-3.5 text-ink-400" /> {formatDate(b.startDate)} – {formatDate(b.endDate)}
               </p>
               <div className="flex items-center gap-4 text-xs text-ink-500 dark:text-ink-300">
-                <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {formatNumber(b.impressions)}</span>
-                <span className="inline-flex items-center gap-1"><MousePointerClick className="h-3.5 w-3.5" /> {formatNumber(b.clicks)}</span>
-                <span className="font-medium text-emerald-500">CTR {ctr(b).toFixed(2)} %</span>
+                <span className="inline-flex items-center gap-1 tabular-nums"><Eye className="h-3.5 w-3.5" /> {formatNumber(b.impressions)}</span>
+                <span className="inline-flex items-center gap-1 tabular-nums"><MousePointerClick className="h-3.5 w-3.5" /> {formatNumber(b.clicks)}</span>
+                <span className="font-medium tabular-nums text-emerald-500">CTR {ctr(b).toFixed(2)} %</span>
               </div>
             </div>
 
             {/* Actions */}
             <div className="flex lg:flex-col items-center justify-end gap-1 shrink-0">
-              <button onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded-md hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 disabled:opacity-30" title="Posunúť vyššie">
+              <button onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded-fs-sm hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 disabled:opacity-30" title="Posunúť vyššie">
                 <ArrowUp className="h-4 w-4" />
               </button>
-              <button onClick={() => move(i, 1)} disabled={i === banners.length - 1} className="p-1.5 rounded-md hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 disabled:opacity-30" title="Posunúť nižšie">
+              <button onClick={() => move(i, 1)} disabled={i === banners.length - 1} className="p-1.5 rounded-fs-sm hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 disabled:opacity-30" title="Posunúť nižšie">
                 <ArrowDown className="h-4 w-4" />
               </button>
-              <button onClick={() => toggle(b)} className="p-1.5 rounded-md hover:bg-amber-500/10 text-amber-600 dark:text-amber-400" title="Aktivovať / deaktivovať">
+              <button onClick={() => toggle(b)} className="p-1.5 rounded-fs-sm hover:bg-amber-500/10 text-amber-600 dark:text-amber-400" title="Aktivovať / deaktivovať">
                 <Power className="h-4 w-4" />
               </button>
-              <button onClick={() => openEdit(b)} className="p-1.5 rounded-md hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500" title="Upraviť">
+              <button onClick={() => openEdit(b)} className="p-1.5 rounded-fs-sm hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500" title="Upraviť">
                 <Pencil className="h-4 w-4" />
               </button>
-              <button onClick={() => remove(b)} className="p-1.5 rounded-md hover:bg-red-500/10 text-red-500" title="Zmazať">
+              <button onClick={() => remove(b)} className="p-1.5 rounded-fs-sm hover:bg-red-500/10 text-red-500" title="Zmazať">
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -218,7 +218,7 @@ export function Banners() {
           <div className="md:col-span-2">
             <label className="label">Náhľad</label>
             <div
-              className="relative h-28 rounded-lg overflow-hidden flex flex-col justify-center px-4 text-white"
+              className="relative h-28 rounded-fs overflow-hidden flex flex-col justify-center px-4 text-white"
               style={{ background: form.background }}
             >
               <span className="absolute top-2 right-3 text-3xl opacity-90">{form.emoji || '🖼️'}</span>

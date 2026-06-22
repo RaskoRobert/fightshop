@@ -215,3 +215,26 @@ export interface Notification {
   time: string;
   unread: boolean;
 }
+
+export type ActivityType =
+  | 'Prihlásenie'
+  | 'Objednávka'
+  | 'Sklad'
+  | 'Produkt'
+  | 'Faktúra'
+  | 'Zákazník'
+  | 'Marketing'
+  | 'Nastavenia'
+  | 'Tím';
+
+/** Záznam o aktivite používateľa (audit log) — viditeľný iba pre administrátora. */
+export interface ActivityLog {
+  id: string;
+  user: string;
+  role: Role;
+  type: ActivityType;
+  action: string;
+  target?: string;
+  timestamp: string;
+  ip: string;
+}

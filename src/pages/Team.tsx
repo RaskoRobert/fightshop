@@ -69,7 +69,7 @@ export function Team() {
     <div className="space-y-5 max-w-[1700px]">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Tím & používatelia</h1>
+          <h1 className="text-2xl font-bold uppercase tracking-tight text-ink-900 dark:text-white">Tím & používatelia</h1>
           <p className="text-sm text-ink-500 dark:text-ink-300">Spravujte členov tímu, role a detailné prístupové práva.</p>
         </div>
         <button onClick={() => setInviteOpen(true)} className="btn-primary text-sm">
@@ -81,7 +81,7 @@ export function Team() {
         {/* Members table */}
         <div className="card overflow-hidden">
           <div className="p-4 border-b border-ink-200 dark:border-ink-800 flex items-center justify-between gap-3">
-            <h3 className="font-semibold text-ink-900 dark:text-white">Členovia tímu</h3>
+            <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">Členovia tímu</h3>
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Hľadať..." className="input pl-10" />
@@ -113,7 +113,7 @@ export function Team() {
                       </div>
                     </td>
                     <td className="py-3 px-2">
-                      <Badge tone={m.role === 'Administrátor' ? 'brand' : 'default'}>{m.role}</Badge>
+                      <Badge tone={m.role === 'Administrátor' ? 'navy' : 'default'}>{m.role}</Badge>
                     </td>
                     <td className="py-3 px-2">
                       <Badge tone={m.status === 'Aktívny' ? 'success' : m.status === 'Pozvaný' ? 'warning' : 'default'}>{m.status}</Badge>
@@ -122,16 +122,16 @@ export function Team() {
                       {m.lastLogin !== '—' ? formatDateTime(m.lastLogin) : '—'}
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <button onClick={() => setEditMember(m)} className="p-1.5 rounded hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Upraviť">
+                      <button onClick={() => setEditMember(m)} className="p-1.5 rounded-fs-sm hover:bg-ink-100 dark:hover:bg-ink-800 text-ink-500 dark:text-ink-300" title="Upraviť">
                         <Pencil className="h-4 w-4" />
                       </button>
-                      <button onClick={() => openPwd(m)} className="p-1.5 rounded hover:bg-sky-500/10 text-sky-600 dark:text-sky-400" title="Zmeniť heslo">
+                      <button onClick={() => openPwd(m)} className="p-1.5 rounded-fs-sm hover:bg-navy-500/10 text-navy-600 dark:text-navy-300" title="Zmeniť heslo">
                         <KeyRound className="h-4 w-4" />
                       </button>
-                      <button onClick={() => push(`${m.name} deaktivovaný – demo`)} className="p-1.5 rounded hover:bg-amber-500/10 text-amber-600" title="Deaktivovať">
+                      <button onClick={() => push(`${m.name} deaktivovaný – demo`)} className="p-1.5 rounded-fs-sm hover:bg-amber-500/10 text-amber-600" title="Deaktivovať">
                         <UserX className="h-4 w-4" />
                       </button>
-                      <button onClick={() => { setMembers(members.filter((x) => x.id !== m.id)); push(`${m.name} zmazaný`); }} className="p-1.5 rounded hover:bg-red-500/10 text-red-600" title="Zmazať">
+                      <button onClick={() => { setMembers(members.filter((x) => x.id !== m.id)); push(`${m.name} zmazaný`); }} className="p-1.5 rounded-fs-sm hover:bg-red-500/10 text-red-600" title="Zmazať">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </td>
@@ -146,16 +146,16 @@ export function Team() {
         <div className="card overflow-hidden">
           <div className="p-4 border-b border-ink-200 dark:border-ink-800">
             <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck className="h-5 w-5 text-brand-500" />
-              <h3 className="font-semibold text-ink-900 dark:text-white">Editor permisií</h3>
+              <ShieldCheck className="h-5 w-5 text-navy-600 dark:text-navy-400" />
+              <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">Editor permisií</h3>
             </div>
             <div className="flex flex-wrap gap-1">
               {(Object.keys(ROLE_PRESETS) as Role[]).map((r) => (
                 <button
                   key={r}
                   onClick={() => onSelectRole(r)}
-                  className={cn('px-2.5 py-1 rounded-md text-xs font-medium',
-                    activeRole === r ? 'bg-brand-600 text-white' : 'bg-ink-100 dark:bg-ink-800 text-ink-700 dark:text-ink-200 hover:bg-ink-200 dark:hover:bg-ink-700',
+                  className={cn('px-2.5 py-1 rounded-fs-sm text-xs font-medium',
+                    activeRole === r ? 'bg-navy-600 text-white' : 'bg-ink-100 dark:bg-ink-800 text-ink-700 dark:text-ink-200 hover:bg-ink-200 dark:hover:bg-ink-700',
                   )}
                 >
                   {r}
@@ -260,7 +260,7 @@ export function Team() {
       >
         {pwdMember && (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-ink-50 dark:bg-ink-800/50">
+            <div className="flex items-center gap-3 p-3 rounded-fs bg-ink-50 dark:bg-ink-800/50">
               <div className="h-9 w-9 rounded-full flex items-center justify-center text-white text-xs font-semibold" style={{ background: pwdMember.avatarColor }}>
                 {pwdMember.name.split(' ').map((p) => p[0]).join('').slice(0, 2)}
               </div>
@@ -272,7 +272,7 @@ export function Team() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="label mb-0">Nové heslo</label>
-                <button type="button" onClick={genPassword} className="text-xs text-brand-500 font-medium hover:underline">Vygenerovať</button>
+                <button type="button" onClick={genPassword} className="text-xs text-navy-600 dark:text-navy-300 font-medium hover:underline">Vygenerovať</button>
               </div>
               <input className="input" type="text" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="Zadajte nové heslo" />
               {newPwd && (
@@ -304,7 +304,7 @@ export function Team() {
               <input className="input" type="text" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} placeholder="Zopakujte heslo" />
             </div>
             <label className="flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" checked={forceChange} onChange={(e) => setForceChange(e.target.checked)} className="rounded border-ink-300 dark:border-ink-600 text-brand-600 focus:ring-brand-500" />
+              <input type="checkbox" checked={forceChange} onChange={(e) => setForceChange(e.target.checked)} className="rounded-fs-sm border-ink-300 dark:border-ink-600 text-navy-600 focus:ring-navy-500" />
               <span className="text-sm text-ink-700 dark:text-ink-200">Vyžiadať zmenu hesla pri ďalšom prihlásení</span>
             </label>
           </div>

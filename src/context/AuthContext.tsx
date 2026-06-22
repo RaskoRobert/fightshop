@@ -25,7 +25,7 @@ const DEFAULT_USER: User = {
   role: 'Administrátor',
   phone: '+421 905 123 456',
   initials: 'MK',
-  avatarColor: 'bg-brand-600',
+  avatarColor: 'bg-navy-600',
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {

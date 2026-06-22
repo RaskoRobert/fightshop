@@ -65,8 +65,8 @@ export const ROLE_PRESETS: Record<Role, Permissions> = {
 };
 
 export const TEAM: TeamMember[] = [
-  { id: 't-1', name: 'Martin Krajči', email: 'admin@fightshop.sk', phone: '+421 905 123 456', role: 'Administrátor', status: 'Aktívny', lastLogin: '2026-05-28T08:14:00', avatarColor: '#ed1313' },
-  { id: 't-2', name: 'Lucia Bieliková', email: 'lucia.bielikova@fightshop.sk', phone: '+421 905 234 567', role: 'Manažér', status: 'Aktívny', lastLogin: '2026-05-27T18:42:00', avatarColor: '#0a3d8f' },
+  { id: 't-1', name: 'Martin Krajči', email: 'admin@fightshop.sk', phone: '+421 905 123 456', role: 'Administrátor', status: 'Aktívny', lastLogin: '2026-05-28T08:14:00', avatarColor: '#D32D2A' },
+  { id: 't-2', name: 'Lucia Bieliková', email: 'lucia.bielikova@fightshop.sk', phone: '+421 905 234 567', role: 'Manažér', status: 'Aktívny', lastLogin: '2026-05-27T18:42:00', avatarColor: '#173A6B' },
   { id: 't-3', name: 'Jakub Šimák', email: 'jakub.simak@fightshop.sk', phone: '+421 911 345 678', role: 'Skladník', status: 'Aktívny', lastLogin: '2026-05-28T06:30:00', avatarColor: '#0a8f4a' },
   { id: 't-4', name: 'Eva Repková', email: 'eva.repkova@fightshop.sk', phone: '+421 949 456 789', role: 'Účtovník', status: 'Aktívny', lastLogin: '2026-05-27T15:11:00', avatarColor: '#8f4a0a' },
   { id: 't-5', name: 'Patrik Mikuš', email: 'patrik.mikus@fightshop.sk', phone: '+421 903 567 891', role: 'Podpora/Operátor', status: 'Aktívny', lastLogin: '2026-05-28T09:02:00', avatarColor: '#5a0a8f' },

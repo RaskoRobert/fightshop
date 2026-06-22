@@ -124,7 +124,7 @@ export function Warehouse() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-sm text-ink-500 dark:text-ink-300 mb-1">
-            <Link to="/sklad" className="hover:text-brand-500">Sklad</Link>
+            <Link to="/sklad" className="hover:text-navy-600 dark:hover:text-navy-300">Sklad</Link>
             {categoryId && (
               <>
                 <ChevronRight className="h-3 w-3" />
@@ -132,7 +132,7 @@ export function Warehouse() {
               </>
             )}
           </div>
-          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">{currentTitle}</h1>
+          <h1 className="text-2xl font-bold uppercase tracking-tight text-ink-900 dark:text-white">{currentTitle}</h1>
           <p className="text-sm text-ink-500 dark:text-ink-300">
             Detailný prehľad skladových zásob, varianty a pohyby.
           </p>
@@ -166,13 +166,13 @@ export function Warehouse() {
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-2 text-xs text-ink-500 dark:text-ink-300 mb-1">
-            <Hash className="h-4 w-4 text-sky-500" /> Počet SKU
+            <Hash className="h-4 w-4 text-navy-600 dark:text-navy-400" /> Počet SKU
           </div>
           <p className="text-xl font-bold text-ink-900 dark:text-white">{formatNumber(stats.skus)}</p>
         </div>
         <div className="card p-4">
           <div className="flex items-center gap-2 text-xs text-ink-500 dark:text-ink-300 mb-1">
-            <Package className="h-4 w-4 text-brand-500" /> Kusov spolu
+            <Package className="h-4 w-4 text-navy-600 dark:text-navy-400" /> Kusov spolu
           </div>
           <p className="text-xl font-bold text-ink-900 dark:text-white">{formatNumber(stats.units)}</p>
         </div>
@@ -193,15 +193,15 @@ export function Warehouse() {
       {/* Sklady – výber a rozdelenie zásob */}
       <div className="card p-4 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-900 dark:text-white">
-            <WarehouseIcon className="h-4 w-4 text-brand-500" /> Zásoby podľa skladu
+          <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-tight text-ink-900 dark:text-white">
+            <WarehouseIcon className="h-4 w-4 text-navy-600 dark:text-navy-400" /> Zásoby podľa skladu
           </div>
-          <div className="inline-flex flex-wrap rounded-lg border border-ink-200 dark:border-ink-700 p-0.5 bg-ink-50 dark:bg-ink-800/50">
+          <div className="inline-flex flex-wrap rounded-fs border border-ink-200 dark:border-ink-700 p-0.5 bg-ink-50 dark:bg-ink-800/50">
             <button
               onClick={() => setWarehouse('all')}
               className={cn(
-                'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
-                warehouse === 'all' ? 'bg-white dark:bg-ink-700 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white',
+                'px-3 py-1.5 rounded-fs-sm text-xs font-medium transition-colors',
+                warehouse === 'all' ? 'bg-white dark:bg-ink-700 text-navy-600 dark:text-navy-400 shadow-sm' : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white',
               )}
             >
               Všetky sklady
@@ -211,8 +211,8 @@ export function Warehouse() {
                 key={w.id}
                 onClick={() => setWarehouse(w.id)}
                 className={cn(
-                  'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
-                  warehouse === w.id ? 'bg-white dark:bg-ink-700 text-brand-600 dark:text-brand-400 shadow-sm' : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white',
+                  'px-3 py-1.5 rounded-fs-sm text-xs font-medium transition-colors',
+                  warehouse === w.id ? 'bg-white dark:bg-ink-700 text-navy-600 dark:text-navy-400 shadow-sm' : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white',
                 )}
               >
                 {w.short}
@@ -226,15 +226,15 @@ export function Warehouse() {
               key={w.id}
               onClick={() => setWarehouse((cur) => (cur === w.id ? 'all' : w.id))}
               className={cn(
-                'text-left p-3 rounded-lg border transition-colors',
+                'text-left p-3 rounded-fs border transition-all ease-fs hover:shadow-fs-card hover:-translate-y-0.5',
                 warehouse === w.id
-                  ? 'border-brand-500 bg-brand-50 dark:bg-brand-600/10'
-                  : 'border-ink-200 dark:border-ink-700 bg-ink-50 dark:bg-ink-800/50 hover:border-brand-400',
+                  ? 'border-navy-500 bg-navy-50 dark:bg-navy-600/15'
+                  : 'border-ink-200 dark:border-ink-700 bg-ink-50 dark:bg-ink-800/50 hover:border-navy-400',
               )}
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="font-semibold text-ink-900 dark:text-white text-sm">{w.name}</span>
-                <Badge tone={warehouse === w.id ? 'brand' : 'neutral'}>{formatNumber(w.units)} ks</Badge>
+                <Badge tone={warehouse === w.id ? 'navy' : 'neutral'}>{formatNumber(w.units)} ks</Badge>
               </div>
               <p className="text-xs text-ink-500 dark:text-ink-300 flex items-center gap-1 mb-1.5">
                 <MapPin className="h-3 w-3" /> {w.address}
@@ -260,8 +260,8 @@ export function Warehouse() {
                 <button
                   onClick={() => parent.children ? toggleTree(parent.id) : navigate(`/sklad/${parent.id}`)}
                   className={cn(
-                    'w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-left text-sm font-medium hover:bg-ink-100 dark:hover:bg-ink-800/60',
-                    isParentActive && 'bg-brand-50 dark:bg-brand-600/10 text-brand-600 dark:text-brand-400',
+                    'w-full flex items-center gap-1.5 px-2 py-1.5 rounded-fs-sm text-left text-sm font-medium hover:bg-ink-100 dark:hover:bg-ink-800/60',
+                    isParentActive && 'bg-navy-50 dark:bg-navy-600/15 text-navy-600 dark:text-navy-400',
                   )}
                 >
                   {parent.children ? (
@@ -281,7 +281,7 @@ export function Warehouse() {
                       onClick={() => navigate(`/sklad/${parent.id}`)}
                       className={cn(
                         'w-full text-left px-2 py-1 rounded text-xs hover:bg-ink-100 dark:hover:bg-ink-800/60',
-                        categoryId === parent.id ? 'text-brand-500 font-medium' : 'text-ink-500 dark:text-ink-300',
+                        categoryId === parent.id ? 'text-navy-600 dark:text-navy-400 font-medium' : 'text-ink-500 dark:text-ink-300',
                       )}
                     >
                       Všetko v kategórii
@@ -294,7 +294,7 @@ export function Warehouse() {
                           onClick={() => navigate(`/sklad/${c.id}`)}
                           className={cn(
                             'w-full flex items-center justify-between gap-2 px-2 py-1 rounded text-xs text-left hover:bg-ink-100 dark:hover:bg-ink-800/60',
-                            categoryId === c.id && 'bg-brand-50 dark:bg-brand-600/10 text-brand-600 dark:text-brand-400 font-medium',
+                            categoryId === c.id && 'bg-navy-50 dark:bg-navy-600/15 text-navy-600 dark:text-navy-400 font-medium',
                           )}
                         >
                           <span className="truncate">{c.name}</span>
@@ -330,7 +330,7 @@ export function Warehouse() {
             </div>
             <span className="text-sm text-ink-500 dark:text-ink-300 hidden sm:inline">
               {filteredProducts.length} produktov
-              {warehouse !== 'all' && <span className="text-brand-500"> · sklad {WAREHOUSES.find((w) => w.id === warehouse)?.short}</span>}
+              {warehouse !== 'all' && <span className="text-navy-600 dark:text-navy-300"> · sklad {WAREHOUSES.find((w) => w.id === warehouse)?.short}</span>}
             </span>
           </div>
 
@@ -398,10 +398,10 @@ export function Warehouse() {
                           <td className="py-3 px-2 text-right text-ink-700 dark:text-ink-200 hidden lg:table-cell">{formatEUR(stk(p) * p.cost)}</td>
                           <td className="py-3 px-2">{statusBadgeFor(stk(p), p.minStock)}</td>
                           <td className="py-3 px-4 text-right">
-                            <button onClick={() => push(`Naskladnenie ${p.sku} – demo`)} className="p-1.5 rounded-md hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" title="Naskladniť">
+                            <button onClick={() => push(`Naskladnenie ${p.sku} – demo`)} className="p-1.5 rounded-fs-sm hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" title="Naskladniť">
                               <Plus className="h-4 w-4" />
                             </button>
-                            <button onClick={() => push(`Korekcia ${p.sku} – demo`)} className="p-1.5 rounded-md hover:bg-red-500/10 text-red-600 dark:text-red-400" title="Odpísať">
+                            <button onClick={() => push(`Korekcia ${p.sku} – demo`)} className="p-1.5 rounded-fs-sm hover:bg-red-500/10 text-red-600 dark:text-red-400" title="Odpísať">
                               <Minus className="h-4 w-4" />
                             </button>
                           </td>
@@ -414,7 +414,7 @@ export function Warehouse() {
                                 {p.variants.map((v) => {
                                   const vStk = warehouse === 'all' ? v.stock : v.warehouseStock[warehouse];
                                   return (
-                                    <div key={v.id} className="bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 rounded-lg p-2.5">
+                                    <div key={v.id} className="bg-white dark:bg-ink-800 border border-ink-200 dark:border-ink-700 rounded-fs p-2.5">
                                       <div className="flex items-center justify-between mb-1">
                                         <span className="text-xs font-semibold text-ink-900 dark:text-white">{v.size || v.color}</span>
                                         <Badge tone={vStk === 0 ? 'danger' : vStk <= 2 ? 'warning' : 'success'}>{vStk} ks</Badge>
@@ -446,8 +446,8 @@ export function Warehouse() {
       {/* Recent movements */}
       <div className="card p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-ink-900 dark:text-white">Posledné skladové pohyby</h3>
-          <Link to="/sklad/pohyby" className="text-xs text-brand-500 font-medium inline-flex items-center gap-1">
+          <h3 className="font-semibold uppercase tracking-tight text-ink-900 dark:text-white">Posledné skladové pohyby</h3>
+          <Link to="/sklad/pohyby" className="text-xs text-navy-600 hover:text-navy-700 dark:text-navy-300 font-medium inline-flex items-center gap-1">
             Všetky pohyby <ChevronRight className="h-3 w-3" />
           </Link>
         </div>
@@ -472,9 +472,9 @@ export function Warehouse() {
                     {m.variant && <span className="text-ink-500 dark:text-ink-300"> · {m.variant}</span>}
                   </td>
                   <td className="py-2.5 px-2">
-                    <Badge tone={m.type === 'Príjem' ? 'success' : m.type === 'Výdaj' ? 'info' : m.type === 'Vrátenie' ? 'purple' : m.type === 'Presun' ? 'brand' : 'warning'}>{m.type}</Badge>
+                    <Badge tone={m.type === 'Príjem' ? 'success' : m.type === 'Výdaj' ? 'info' : m.type === 'Vrátenie' ? 'purple' : m.type === 'Presun' ? 'navy' : 'warning'}>{m.type}</Badge>
                   </td>
-                  <td className={cn('py-2.5 px-2 text-right font-semibold', m.type === 'Presun' ? 'text-brand-500' : m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
+                  <td className={cn('py-2.5 px-2 text-right font-semibold tabular-nums', m.type === 'Presun' ? 'text-navy-600 dark:text-navy-300' : m.qty >= 0 ? 'text-emerald-500' : 'text-red-500')}>
                     {m.type === 'Presun' ? `${m.qty} ks` : `${m.qty >= 0 ? '+' : ''}${m.qty}`}
                   </td>
                   <td className="py-2.5 px-2 text-ink-700 dark:text-ink-200">{m.user}</td>

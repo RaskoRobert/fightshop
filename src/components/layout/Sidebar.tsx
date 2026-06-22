@@ -13,6 +13,7 @@ import {
   Truck,
   UserCog,
   Settings,
+  Activity,
   ExternalLink,
   ChevronLeft,
   ChevronDown,
@@ -24,6 +25,7 @@ import {
 import { Logo } from './Logo';
 import { cn } from '../../lib/utils';
 import { CATEGORIES } from '../../data/categories';
+import { useAuth } from '../../context/AuthContext';
 
 const CATEGORY_ICONS: Record<string, typeof Layers> = {
   'bojove-sporty': Layers,
@@ -48,6 +50,8 @@ const NAV: NavItem[] = [
   { to: '/produkty', label: 'Produkty', icon: Package },
 ];
 
+const subLink = (active: boolean) => cn('nav-sublink', active && 'nav-sublink-active');
+
 export function Sidebar({
   collapsed,
   setCollapsed,
@@ -60,17 +64,19 @@ export function Sidebar({
   setMobileOpen: (v: boolean) => void;
 }) {
   const location = useLocation();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'Administrátor';
   const [skladOpen, setSkladOpen] = useState(true);
 
   const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + '/');
 
   const content = (
     <>
-      <div className="flex items-center justify-between p-4 border-b border-ink-800">
+      <div className="flex items-center justify-between p-4 border-b border-ink-200 dark:border-ink-800 h-16">
         {collapsed ? <Logo collapsed /> : <Logo />}
         <button
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1 text-ink-300 hover:text-white"
+          className="lg:hidden p-1 text-ink-400 hover:text-ink-900"
         >
           <X className="h-5 w-5" />
         </button>
@@ -91,7 +97,7 @@ export function Sidebar({
               <>
                 <span className="flex-1">{item.label}</span>
                 {item.badge && (
-                  <span className="bg-brand-600/20 text-brand-400 text-[10px] font-semibold px-1.5 py-0.5 rounded-md">
+                  <span className="bg-navy-100 text-navy-700 dark:bg-navy-600/20 dark:text-navy-200 text-[10px] font-bold px-1.5 py-0.5 rounded-fs-sm">
                     {item.badge}
                   </span>
                 )}
@@ -106,7 +112,7 @@ export function Sidebar({
             onClick={() => setSkladOpen((v) => !v)}
             className={cn(
               'nav-link w-full',
-              (isActive('/sklad') || skladOpen) && 'nav-link-active',
+              isActive('/sklad') && 'nav-link-active',
               collapsed && 'justify-center',
             )}
             title={collapsed ? 'Sklad' : undefined}
@@ -120,52 +126,20 @@ export function Sidebar({
             )}
           </button>
           {!collapsed && skladOpen && (
-            <div className="ml-2 mt-1 space-y-0.5 border-l border-ink-800 pl-3">
-              <NavLink
-                to="/sklad"
-                end
-                className={({ isActive }) =>
-                  cn(
-                    'block py-1.5 px-2 rounded-md text-xs font-medium transition-colors',
-                    isActive
-                      ? 'text-brand-400 bg-brand-600/10'
-                      : 'text-ink-400 hover:text-ink-100 hover:bg-ink-800/40',
-                  )
-                }
-              >
+            <div className="ml-2 mt-1 space-y-0.5 border-l border-ink-200 dark:border-ink-800 pl-3">
+              <NavLink to="/sklad" end className={({ isActive }) => subLink(isActive)}>
                 Prehľad skladu
               </NavLink>
               {CATEGORIES.map((c) => {
                 const Icon = CATEGORY_ICONS[c.id] || Layers;
                 return (
-                  <NavLink
-                    key={c.id}
-                    to={`/sklad/${c.id}`}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex items-center gap-2 py-1.5 px-2 rounded-md text-xs font-medium transition-colors',
-                        isActive
-                          ? 'text-brand-400 bg-brand-600/10'
-                          : 'text-ink-400 hover:text-ink-100 hover:bg-ink-800/40',
-                      )
-                    }
-                  >
+                  <NavLink key={c.id} to={`/sklad/${c.id}`} className={({ isActive }) => subLink(isActive)}>
                     <Icon className="h-3.5 w-3.5" />
                     <span className="truncate">{c.name}</span>
                   </NavLink>
                 );
               })}
-              <NavLink
-                to="/sklad/pohyby"
-                className={({ isActive }) =>
-                  cn(
-                    'block py-1.5 px-2 rounded-md text-xs font-medium transition-colors',
-                    isActive
-                      ? 'text-brand-400 bg-brand-600/10'
-                      : 'text-ink-400 hover:text-ink-100 hover:bg-ink-800/40',
-                  )
-                }
-              >
+              <NavLink to="/sklad/pohyby" className={({ isActive }) => subLink(isActive)}>
                 Pohyby a inventúra
               </NavLink>
             </div>
@@ -200,21 +174,24 @@ export function Sidebar({
           <UserCog className="h-5 w-5 shrink-0" />
           {!collapsed && <span className="flex-1">Tím & používatelia</span>}
         </NavLink>
+        {isAdmin && (
+          <NavLink to="/aktivita" className={({ isActive }) => cn('nav-link', isActive && 'nav-link-active', collapsed && 'justify-center')} title={collapsed ? 'Záznam aktivity' : undefined}>
+            <Activity className="h-5 w-5 shrink-0" />
+            {!collapsed && <span className="flex-1">Záznam aktivity</span>}
+          </NavLink>
+        )}
         <NavLink to="/nastavenia" className={({ isActive }) => cn('nav-link', isActive && 'nav-link-active', collapsed && 'justify-center')} title={collapsed ? 'Nastavenia' : undefined}>
           <Settings className="h-5 w-5 shrink-0" />
           {!collapsed && <span className="flex-1">Nastavenia</span>}
         </NavLink>
       </nav>
 
-      <div className="p-3 border-t border-ink-800 space-y-2">
+      <div className="p-3 border-t border-ink-200 dark:border-ink-800 space-y-1">
         <a
           href="https://www.fightshop.sk/"
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(
-            'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink-300 hover:text-white hover:bg-ink-800/60 transition-colors',
-            collapsed && 'justify-center',
-          )}
+          className={cn('nav-link', collapsed && 'justify-center')}
           title={collapsed ? 'Zobraziť eshop' : undefined}
         >
           <ExternalLink className="h-4 w-4 shrink-0" />
@@ -223,7 +200,7 @@ export function Sidebar({
         <button
           onClick={() => setCollapsed(!collapsed)}
           className={cn(
-            'hidden lg:flex w-full items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-ink-400 hover:text-white hover:bg-ink-800/60 transition-colors',
+            'fs-sweep hidden lg:flex w-full items-center gap-3 px-3 py-2 text-sm font-medium text-ink-500 dark:text-ink-400 hover:text-white transition-colors',
             collapsed && 'justify-center',
           )}
         >
@@ -239,7 +216,7 @@ export function Sidebar({
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-ink-950/70 backdrop-blur-sm z-40"
+          className="lg:hidden fixed inset-0 bg-ink-950/40 backdrop-blur-sm z-40"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -247,7 +224,7 @@ export function Sidebar({
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed lg:sticky top-0 z-50 h-screen flex flex-col bg-ink-950 border-r border-ink-800 transition-all duration-300',
+          'fixed lg:sticky top-0 z-50 h-screen flex flex-col bg-white dark:bg-ink-900 border-r border-ink-200 dark:border-ink-800 transition-all duration-300',
           collapsed ? 'w-[72px]' : 'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         )}
